@@ -75,7 +75,7 @@ function drawChart(el, bars, opt = {}) {
   });
 }
 
-/* ------------------------------------------------------------ 일지(B안 비중, data/main.js) */
+/* ------------------------------------------------------------ 일지(재설계 비중, data/main.js) */
 const S = D.summary, man = (v) => (v >= 0 ? "+" : "") + fmt(v / 1e4) + "만";
 const ymd = (d) => (d ? `${d.slice(2, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : "");
 const md = (d) => (d ? `${d.slice(4, 6)}/${d.slice(6, 8)}` : "");
@@ -114,7 +114,7 @@ function renderSummary() {
   $("#tTable").innerHTML = tb(D.tech, ["기법", "건수", "승률", "평균 수익률", "손익"], (r) => `<tr class="row" data-t="${esc(r["기법"])}"><td><b>${esc(r["기법"])}</b></td><td class="num">${r.n}</td><td class="num">${(r.win * 100).toFixed(0)}%</td><td class="num ${cls(r.avg)}">${pp(r.avg)}</td><td class="num ${cls(r.pnl)}"><b>${man(r.pnl)}</b></td></tr>`);
   $$("#tTable tr.row").forEach((r) => r.addEventListener("click", () => { $("#lMonth").value = ""; $("#lTech").value = r.dataset.t; $("[data-tab=log]").click(); renderLog(); }));
   $("#wTable").innerHTML = "가점" in (D.weight[0] || {})
-    ? tb(D.weight, ["가점", "건수", "평균 배수", "평균 투입", "승률", "손익"], (r) => `<tr><td><b>${r["가점"]}개</b> <span class="count">사다리 ×${[0.75, 1, 1.5, 2.5, 5][r["가점"]]}</span></td><td class="num">${r.n}</td><td class="num">×${r.wavg.toFixed(2)}</td><td class="num">${fmt(r.inv / 1e4)}만</td><td class="num">${(r.win * 100).toFixed(0)}%</td><td class="num ${cls(r.pnl)}">${man(r.pnl)}</td></tr>`)
+    ? tb(D.weight, ["가점", "건수", "평균 배수", "평균 투입", "승률", "손익"], (r) => `<tr><td><b>${r["가점"]}개</b> <span class="count">사다리 ×${[0.5, 1, 1.5, 2.5, 2.5][r["가점"]]}</span></td><td class="num">${r.n}</td><td class="num">×${r.wavg.toFixed(2)}</td><td class="num">${fmt(r.inv / 1e4)}만</td><td class="num">${(r.win * 100).toFixed(0)}%</td><td class="num ${cls(r.pnl)}">${man(r.pnl)}</td></tr>`)
     : tb(D.weight, ["비중", "건수", "승률", "손익"], (r) => `<tr><td><b>×${r["비중"]}</b></td><td class="num">${r.n}</td><td class="num">${(r.win * 100).toFixed(0)}%</td><td class="num ${cls(r.pnl)}">${man(r.pnl)}</td></tr>`);
   $("#rTable").innerHTML = tb(D.reason, ["사유", "건수", "평균 수익률", "손익"], (r) => `<tr><td>${esc(r["매도사유"])}</td><td class="num">${r.n}</td><td class="num ${cls(r.avg)}">${pp(r.avg)}</td><td class="num ${cls(r.pnl)}">${man(r.pnl)}</td></tr>`);
 }
@@ -263,7 +263,7 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
     $("#nWarn").innerHTML = `<b>검토용 · 투자 권유 아님</b> · 종산 매매보드 미반영. 기준일 ${ymd(v.date)} 이브닝 md와 그날까지 일봉으로 계산했어요. 지정가는 기준일 지표로 구한 값이라 <b>다음 날 15일선·20일선이 움직이면 몇 호가 달라질 수 있어요</b>. 호가 단위 맞춤 전 가격이에요.` +
       (res ? ` 다음 거래일 ${ymd(v.next)} 일봉이 이미 있어 <b>「다음날 결과」에 저가 기준 체결 여부</b>를 적었어요.` : "") +
       (v.date >= N.journal_end ? ` 모의 계좌 보유는 매매일지(~${ymd(N.journal_end)} 신호) 뒤를 같은 규칙으로 이어 붙인 값이에요(무한종베·K1 빠짐).` : "");
-    $("#nMetrics").innerHTML = [["다음 거래일", ymd(v.next), `기준일 ${ymd(v.date)}`, ""], ["코스닥 5일", pct(v.kq5, 1), (v.kq5 < -0.01 ? "B안 가점 +1(-1%↓ 하락 뒤)" : v.kq5 > 0.025 ? "B안 비중 ×0.5(+2.5%↑ 급등 뒤)" : "가점·줄임 없음"), cls(v.kq5)],
+    $("#nMetrics").innerHTML = [["다음 거래일", ymd(v.next), `기준일 ${ymd(v.date)}`, ""], ["코스닥 5일", pct(v.kq5, 1), (v.kq5 < -0.01 ? "가점 +1(-1%↓ 하락 뒤)" : v.kq5 > 0.025 ? "비중 ×0.5(+2.5%↑ 급등 뒤)" : "가점·줄임 없음"), cls(v.kq5)],
       ["보유 · 빈칸", `${held.length} · ${free}`, manual.length ? `직접 입력: ${manual.map((c) => nameOf[c] || D.names[c] || c).join(", ")} — 모의 계좌엔 없음` : `최대 ${slots}종목(꼭 채우지 않음) · 모의 계좌 그대로`, manual.length ? "neg" : ""], ["남은 현금", `${fmt(cashFree / 1e4)}만`, `1억 - 보유 투입 - 보유 종목 추매 예정 몫 (${acc(cashFree / CAP, 0)})`, ""], ["걸 주문", `${hang}건`, `종목 ${hc.size}개 · 1차 합 ${fmt(amt / 1e4)}만(추천 비중) — 체결로 현금이 차면 남은 주문 취소`, ""],
       ["종가 판단 후보", `${okc.length}건`, `통과 / 전체 ${okc.length} / ${v.rows.filter((r) => r.kind === "close").length}`, ""], ["통과 / 전체 선", `${ok.length} / ${v.rows.filter((r) => r.kind !== "close").length}`, `기대수익 ${(N.rule.thr * 100).toFixed(0)}% 넘음 · 조건 충족`, ""], ["시장중심 테마", `${nLead}개`, "1-1 5일↑ 종목 2개↑ 테마", ""]]
       .map(([t, val, s, c]) => `<div class="metric"><div class="t">${t}</div><div class="v ${c}">${val}</div><div class="s">${s}</div></div>`).join("");
@@ -302,9 +302,9 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
     const side = $("#nSide");
     side.innerHTML = `<h3>${esc(r.name)} <span class="lines">${r.code}</span></h3><div class="sub">${esc(r.tech)} · ${esc(r.grade)} · ${esc(r.theme || "테마 없음")} · 기대수익 ${pct(r.er)}</div><div id="nChart" class="chart"></div>
       <div class="order">${r.kind === "close" ? `<span class="k">종가 판단</span><span style="grid-column:2/4">${ymd(v.next)} ${esc(r.check)} · ${fmt(r.b1)}원(추천 ×${r.wb}, 계좌 ${acc(r.b1 / CAP)})</span>` : `<span class="k">지정가</span><span>${ymd(v.next)} 장 시작 전 · 1차 ${fmt(r.b1)}원(추천 ×${r.wb}, 계좌 ${acc(r.b1 / CAP)})</span><b>${fmt(r.line)}</b>`}
-      <span class="k">비중 근거</span><span class="lines" style="grid-column:2/4">가점 ${(r.wb_pts || []).length}개: ${esc((r.wb_pts || []).join(", ") || "없음")}${(r.wb_cut || []).length ? " · 줄임: " + esc(r.wb_cut.join(", ")) : ""} → 사다리 0.75·1·1.5·2.5·5배 · 현금 모자라면 줄임</span>
+      <span class="k">비중 근거</span><span class="lines" style="grid-column:2/4">가점 ${(r.wb_pts || []).length}개: ${esc((r.wb_pts || []).join(", ") || "없음")}${(r.wb_cut || []).length ? " · 줄임: " + esc(r.wb_cut.join(", ")) : ""} → 사다리 0.5·1·1.5·2.5배 · 현금 모자라면 줄임</span>
       ${r.add ? `<span class="k">추매</span><span>-15% 닿으면 ${fmt(r.b2)}원(계좌 ${acc(r.b2 / CAP)}) → 평단 -5% 손절 · 평단 +3% 정리 · 10일</span><b>${fmt(r.add)}</b>` : ""}
-      ${r.tp ? `<span class="k">익절</span><span>${r.tech === "K3" ? "+20% · 2일 보유" : r.kind === "close" ? "매수가 +7% · 5일 보유(추매 전, 값은 0.236선 기준)" : "+7% · 5일 보유(추매 전)"}</span><b>${fmt(r.tp)}</b>` : `<span class="k">매도</span><span>다음 날 시가 전량</span><b></b>`}
+      ${r.tp ? `<span class="k">익절</span><span>${r.tech === "K3" ? "+20% · 2일 보유" : r.kind === "close" ? `매수가 +${Math.round((r.tp_pct || 0.07) * 100)}% · 5일 보유(추매 전, 값은 0.236선 기준)` : `+${Math.round((r.tp_pct || 0.07) * 100)}% · 5일 보유(추매 전)`}</span><b>${fmt(r.tp)}</b>` : `<span class="k">매도</span><span>다음 날 시가 전량</span><b></b>`}
       ${r.sl ? `<span class="k">손절</span><span>-10%</span><b>${fmt(r.sl)}</b>` : ""}
       <span class="k">근거</span><span class="lines" style="grid-column:2/4">${esc(r.detail || "")}${r.drop20 != null ? ` · 20일 고점 대비 ${pct(r.drop20, 1)}` : ""}${r.since != null ? ` · 셋업 뒤 ${r.since}일` : ""} · 앞번 K 반등 ${esc(r.prevKc)}${r.tv5 != null ? ` · 5일 대금 ${fmt(r.tv5)}억` : ""}</span>
       ${r.exclude ? `<span class="k">제외</span><span class="neg" style="grid-column:2/4">${esc(r.exclude)}</span>` : ""}</div>`;

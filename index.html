@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>종산 매매일지안 · B안 비중</title>
+  <title>종산 매매일지안 · 재설계(12/08)</title>
   <link rel="stylesheet" href="./app.css" />
   <style>
     .warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #5a4418; border-radius: var(--radius); padding: 10px 12px; font-size: .82rem; margin-bottom: 12px; line-height: 1.55; }
@@ -20,7 +20,7 @@
 <body>
 <div class="shell">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">종산</span><span><strong>매매일지안 · B안 비중</strong><small>검토용 · 종산 매매보드 미반영 · 투자 권유 아님</small></span></div>
+    <div class="brand"><span class="brand-mark">종산</span><span><strong>매매일지안 · 재설계(12/08)</strong><small>검토용 · 종산 매매보드 미반영 · 투자 권유 아님</small></span></div>
     <nav class="tabs">
       <button class="tab active" data-tab="next">다음날 후보</button>
       <button class="tab" data-tab="sum">성과 요약</button>
@@ -73,7 +73,7 @@
     <div class="two">
       <div class="card"><div class="card-head"><h3>기법별</h3></div><div class="table-wrap"><table class="grid" id="tTable"></table></div></div>
       <div>
-        <div class="card"><div class="card-head"><h3>가점별(B안 비중)</h3></div><div class="table-wrap"><table class="grid" id="wTable"></table></div></div>
+        <div class="card"><div class="card-head"><h3>가점별(재설계 비중)</h3></div><div class="table-wrap"><table class="grid" id="wTable"></table></div></div>
         <div class="card"><div class="card-head"><h3>매도 사유별</h3></div><div class="table-wrap"><table class="grid" id="rTable"></table></div></div>
       </div>
     </div>
@@ -85,7 +85,7 @@
       <label class="field"><span>매수 월</span><select id="lMonth"></select></label>
       <label class="field"><span>기법</span><select id="lTech"></select></label>
       <label class="field"><span>결과</span><select id="lRes"><option value="">전체</option><option value="w">수익</option><option value="l">손실</option></select></label>
-      <label class="field"><span>가점</span><select id="lW"><option value="">전체</option><option value="0">0개(×0.75)</option><option value="1">1개(×1)</option><option value="2">2개(×1.5)</option><option value="3">3개(×2.5)</option><option value="4">4개(×5)</option></select></label>
+      <label class="field"><span>가점</span><select id="lW"><option value="">전체</option><option value="0">0개(×0.5)</option><option value="1">1개(×1)</option><option value="2">2개(×1.5)</option><option value="3">3개(×2.5)</option></select></label>
       <label class="field"><span>검색</span><input id="lSearch" placeholder="종목·테마" /></label>
       <div class="note" id="lInfo"></div>
     </div>
@@ -120,13 +120,13 @@
 
   <!-- 운용 규칙 -->
   <section id="tab-rule" class="tab-page" hidden>
-    <div class="card"><div class="card-head"><h3>B안 운용 규칙</h3><span class="lines">2026-12-07 검증 결과를 모은 안 · 매매보드에는 아직 반영 안 함</span></div>
+    <div class="card"><div class="card-head"><h3>재설계 운용 규칙</h3><span class="lines">2026-12-07 검증 결과를 모은 안 · 매매보드에는 아직 반영 안 함</span></div>
       <div class="table-wrap"><table class="grid rules"><tbody>
         <tr><td>계좌</td><td>1억 · 보유 포함 <b>최대 10종목</b>(꼭 채우지 않음) · 이미 보유한 종목은 다시 사지 않음 · 복리 없음 · 매도비용 0.25%</td></tr>
         <tr><td>신호 고르기</td><td>매달 다시 학습한 모형의 <b>기대수익 1% 넘는 신호만</b>, 높은 순 · <b>같은 테마 2종목까지</b></td></tr>
-        <tr><td>비중(B안)</td><td>가점 1점씩: <b>좋은 기법(K5-2·K2+·K1)</b> · <b>1등주</b> · <b>매수 전날 코스닥 5일 -1% 미만</b> · <b>기대수익 4% 초과</b> → 가점 0~4개에 <b>0.75·1·1.5·2.5·5배</b>. 코스닥 5일 +2.5% 초과·일반 2등주·무한종베는 각각 ×0.5. 1배 = 1차 500만(K3 1,000만) + 추매 500만. <b>보유 투입 + 보유 종목 추매 예정 몫을 뺀 남은 현금이 모자라면 줄이고, 0.25배 미만이면 건너뜀</b></td></tr>
-        <tr><td>시장중심주·등급</td><td>시장중심주 = 테마 종목 중 1-1을 5일 이상 유지한 종목이 2개 이상인 테마. 그 안에서 3개월 차트 강도(상한가·일목120 이격·4일선·1-1 유지)로 1등주(엎치락뒤치락하면 공동)·2등주·후발주</td></tr>
-        <tr><td>SR·K1·K2·K2+·K4·K5</td><td>500만×비중 매수 → <b>+7% 익절 · 5일</b>. -15% 닿으면 500만×비중 추매 → <b>평단 -5% 손절 · 평단 +3% 정리 · 10일</b></td></tr>
+        <tr><td>비중(재설계)</td><td>가점 1점씩: <b>좋은 기법(K5-2·K2+·K1)</b> · <b>1등주</b> · <b>매수 전날 코스닥 5일 -1% 미만</b> → 가점 0~3개에 <b>0.5·1·1.5·2.5배(최대 2.5배)</b>. 코스닥 5일 +2.5% 초과·일반 2등주·무한종베는 각각 ×0.5. 1배 = 1차 500만(K3 1,000만) + 추매 500만. <b>보유 투입 + 보유 종목 추매 예정 몫을 뺀 남은 현금이 모자라면 줄이고, 0.25배 미만이면 건너뜀</b></td></tr>
+        <tr><td>시장중심주·등급</td><td>시장중심주 = 테마 종목 중 1-1을 5일 이상 유지한 종목이 2개 이상인 테마. <b>바이오·반도체는 최근 5 md일 안에 「500억↑ 상한가 2개↑」 또는 「8%↑ 상승 8종목↑」인 이브닝이 있어야 시장중심, 아니면 일반(개별 종목처럼)</b>. 그 안에서 3개월 차트 강도(상한가·일목120 이격·4일선·1-1 유지)로 1등주(엎치락뒤치락하면 공동)·2등주·후발주</td></tr>
+        <tr><td>SR·K1·K2·K2+·K4·K5</td><td>500만×비중 매수 → <b>+7% 익절 · 5일(일반 1·2등주는 +10%)</b>. -15% 닿으면 500만×비중 추매 → <b>평단 -5% 손절 · 평단 +3% 정리 · 10일</b></td></tr>
         <tr><td>K2·K2+</td><td>500억 상한가(K2)·세력봉(K2+)의 앞쪽 저점과 고점 차이 30%↑ 구간의 0.5선 · <b>0.5선이 15일선 위 · 매수 전 15일선 이탈 없음 · 시장중심 1·2등주만</b></td></tr>
         <tr><td>K3</td><td>1,000만×비중 · <b>+20% 익절 / -10% 손절 / 2일</b> · 조건: 20일 고점 대비 -15%↓ 눌림 · 셋업 뒤 16일 이내 · 1·2등주 · 5일 대금 900억↑ · 앞번 K 반등 15~30% 아님</td></tr>
         <tr><td>K4</td><td>20일 고점 대비 -20%↓ 눌림 · 코스닥 일목120 괴리율 +2%↑ · 앞번 K 반등 15% 미만 아님</td></tr>
@@ -137,12 +137,12 @@
     <div class="card"><div class="card-head"><h3>확인할 점</h3></div><div class="table-wrap"><table class="grid rules"><tbody>
         <tr><td>모의 체결</td><td>일봉으로 재현했어요. 같은 날 익절·손절이 모두 닿으면 양봉은 손절 먼저, 장중 매수일·추매일 익절은 종가로만 인정. <b>호가 단위·미체결·매수 수수료는 빠짐</b>.</td></tr>
         <tr><td>과거 자료로 고른 규칙</td><td>등급 재정의, K2·K3·K4 조건, 문턱 1%, 테마 2종목, 비중 배수 모두 이 기간을 보고 골랐어요. 26.12부터 전진 확인이 필요해요.</td></tr>
-        <tr><td>보드 반영 시</td><td>신호 고르는 모형을 매달 다시 학습시키는 절차가 필요해요. 1.5배 날 신호가 몰리면 1억을 넘지 않게 마지막 주문을 줄여야 해요.</td></tr>
+        <tr><td>보드 반영 시</td><td>신호 고르는 모형을 매달 다시 학습시키는 절차가 필요해요. 신호가 몰리면 남은 현금 안에서 줄여요.</td></tr>
         <tr><td>지수 자료</td><td>코스닥 2024-11 말·12 말 종가가 678.19로 같아 12월 0.00%는 [확인 필요].</td></tr>
       </tbody></table></div></div>
   </section>
 
-  <footer class="foot" id="foot">계산 규칙: 종산 강의 조건을 2026-12-07 검증으로 좁힌 안 + B안 비중. 투자 판단의 참고 자료예요.</footer>
+  <footer class="foot" id="foot">계산 규칙: 종산 강의 조건을 2026-12-07 검증으로 좁힌 안 + 바이오·반도체 시장중심 조건 + 재설계 비중·익절. 투자 판단의 참고 자료예요.</footer>
 </div>
 <script>
   // 캐시 때문에 예전 화면·자료가 뜨지 않게 매번 새로 읽음
