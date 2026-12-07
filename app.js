@@ -85,7 +85,7 @@ $$(".tab").forEach((b) => b.addEventListener("click", () => {
   $$(".tab-page").forEach((p) => (p.hidden = p.id !== "tab-" + b.dataset.tab));
   if (b.dataset.tab === "sum") drawEquity();
 }));
-$("#warn").innerHTML = `<b>로컬 검토용</b>이에요. 매매보드·공개 대시보드에는 반영하지 않았어요. 일봉 모의 체결(호가·미체결·매수 수수료 빠짐)이고, 규칙은 ${ymd(S.start)}~${ymd(S.end)} 자료로 골랐어요.`;
+$("#warn").innerHTML = `<b>검토용 · 투자 권유 아님</b>이에요. 종산 매매보드에는 반영하지 않았어요. 일봉 모의 체결(호가·미체결·매수 수수료 빠짐)이고, 규칙은 ${ymd(S.start)}~${ymd(S.end)} 자료로 골랐어요.`;
 $("#foot").insertAdjacentText("beforeend", ` 만든 시각 ${D.built}.`);
 
 /* 차트 파일(종목별 js) 불러오기 */
@@ -260,7 +260,7 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
     CROWS = view === "all" ? okc.concat(v.rows.filter((r) => r.exclude && r.kind === "close").sort((a, b) => b.er - a.er)) : okc;
     const w = v.weight, nLead = new Set(v.leaders.map((x) => x.theme)).size;
     const res = v.rows.some((r) => r.real);
-    $("#nWarn").innerHTML = `<b>로컬 검토용</b> · 보드 미반영 · 배포 안 함. 기준일 ${ymd(v.date)} 이브닝 md와 그날까지 일봉으로 계산했어요. 지정가는 기준일 지표로 구한 값이라 <b>다음 날 15일선·20일선이 움직이면 몇 호가 달라질 수 있어요</b>. 호가 단위 맞춤 전 가격이에요.` +
+    $("#nWarn").innerHTML = `<b>검토용 · 투자 권유 아님</b> · 종산 매매보드 미반영. 기준일 ${ymd(v.date)} 이브닝 md와 그날까지 일봉으로 계산했어요. 지정가는 기준일 지표로 구한 값이라 <b>다음 날 15일선·20일선이 움직이면 몇 호가 달라질 수 있어요</b>. 호가 단위 맞춤 전 가격이에요.` +
       (res ? ` 다음 거래일 ${ymd(v.next)} 일봉이 이미 있어 <b>「다음날 결과」에 저가 기준 체결 여부</b>를 적었어요.` : "") +
       (v.date >= N.journal_end ? ` 모의 계좌 보유는 매매일지(~${ymd(N.journal_end)} 신호) 뒤를 같은 규칙으로 이어 붙인 값이에요(무한종베·K1 빠짐).` : "");
     $("#nMetrics").innerHTML = [["다음 거래일", ymd(v.next), `기준일 ${ymd(v.date)}`, ""], ["코스닥 5일", pct(v.kq5, 1), (v.kq5 < -0.01 ? "B안 가점 +1(-1%↓ 하락 뒤)" : v.kq5 > 0.025 ? "B안 비중 ×0.5(+2.5%↑ 급등 뒤)" : "가점·줄임 없음"), cls(v.kq5)],
