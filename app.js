@@ -234,6 +234,57 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
   const gradePill = (r) => `<span class="pill ${r.lead ? "core" : ""}">${esc(r.grade)}</span>` + (r.ex1 && r.ex1 <= 3 ? ` <span class="pill k150" title="최근 3개 md 날짜 안에 1등주였다가 지금은 아님">전 1등주(${r.ex1}일 전)</span>` : "");
   const wcell = (r) => `<span class="pill ${r.wb >= 2.5 ? "k500" : r.wb < 1 ? "k150" : ""}" title="가점: ${esc((r.wb_pts || []).join(", ") || "없음")}${(r.wb_cut || []).length ? " / 줄임: " + esc(r.wb_cut.join(", ")) : ""}">×${r.wb}</span> <b>${acc(r.b1 / CAP)}</b>${r.b2 ? ` <span class="lines">+ 추매 ${acc(r.b2 / CAP)} = 최대 ${acc((r.b1 + r.b2) / CAP)}</span>` : ""}<br><span class="count">1차 ${fmt(r.b1 / 1e4)}만${r.b2 ? ` · 추매 ${fmt(r.b2 / 1e4)}만` : ""}</span>`;
   const setHeld = () => { const v = N.by[$("#nDate").value]; $("#nHeld").value = v.held.map((h) => h["종목명"]).join(", "); };
+  const pp = (x) => (x >= 0 ? "+" : "") + (x * 100).toFixed(2) + "%";
+  const evSum = (r) => (r.ev_base || 0) + (r.ev_parts || []).reduce((a, x) => a + x[2], 0) + (r.ev_bonus || 0);
+  function evBox(r) {
+    if (!r.ev_parts) return "";
+    const tot = evSum(r), same = Math.abs(tot - r.er) < 0.0002;
+    return `<div class="order" style="margin-top:8px"><span class="k">기대수익 계산</span><span class="lines" style="grid-column:2/4">기본점 ${pp(r.ev_base)}</span>` +
+      r.ev_parts.map((x) => `<span class="k"></span><span class="lines">${esc(x[0])} · ${esc(x[1])}</span><b class="${x[2] >= 0 ? "pos" : "neg"}">${pp(x[2])}</b>`).join("") +
+      (r.ev_bonus ? `<span class="k"></span><span class="lines">K1 가점</span><b class="pos">${pp(r.ev_bonus)}</b>` : "") +
+      `<span class="k">합계</span><span class="lines">${same ? "후보표 기대수익과 같음" : "후보표 값 " + pp(r.er) + "과 다름(확인 필요)"} · 1% 넘으면 통과</span><b class="${tot > N.rule.thr ? "pos" : "neg"}">${pp(tot)}</b></div>`;
+  }
+  function llmText(v, ok, okc, held, free) {
+    const mk = v.next.slice(0, 6), card = (N.scorecard || {})[mk];
+    const L = [];
+    L.push(`# 종산 매매일지안 — ${ymd(v.date)} 이브닝 기준 · ${ymd(v.next)} 매매 후보 계산 자료`);
+    L.push("검토용 · 투자 권유 아님. 아래 규칙과 점수표만으로 계산하고, 항목별 점수와 합계를 모두 적어 검산할 수 있게 답해 주세요.");
+    L.push("");
+    L.push("## 1. 규칙");
+    L.push(`- 계좌 1억 · 보유 포함 최대 ${N.rule.slots}종목 · 같은 테마 ${N.rule.theme_cap}종목까지 · 이미 보유한 종목은 다시 사지 않음.`);
+    L.push(`- 기대수익 ${(N.rule.thr * 100).toFixed(0)}% 넘는 신호만, 높은 순. 장중 지정가(SR·K2·K2+·K3·K4·K5) 먼저, 종가 매수(무한종베·K1)는 지정가 체결 뒤 남은 빈칸에만(K1은 맨 뒤).`);
+    L.push("- 무한종베: 15:10~15:20에 1-1 유지 · 종가 ≥ 3일선(또는 전일 종가) · 3일선 ≥ 엔벨 상단 · 역망치(윗꼬리 ≥ 몸통×2이고 종가 ≤ 시가×1.01, 아래꼬리는 안 봄)·상한가 아님 · 같은 테마 1-1 종목 2개↑ → 종가 매수, 다음 날 시가 전량 매도. 금액 500만 × 비중 × 0.5.");
+    L.push("- K1: 15:10에 아래 후보별 조건(0.236선·0.5선) 충족 → 종가 매수 · 다음날 시가 +1%↑면 시가 매도, 아니면 +3% 익절, 아니면 다음날 종가. 2등주 제외.");
+    L.push("- 지정가 기법: 지정가 닿으면 매수 · 익절 +7%(일반 1·2등주 +10%) · 5일, -15%에서 같은 금액 추매 → 평단 -5% 손절 · 평단 +3% 정리 · 첫 매수일부터 10일. K3는 1,000만 · +20% / -10% · 2일.");
+    L.push("- 비중: 가점(좋은 기법 K5-2·K2+·K1 / 1등주 / 매수 전날 코스닥 5일 -1% 미만) 0~3개 → 0.5·1·1.5·2.5배. 코스닥 5일 +2.5% 초과 ×0.5, 일반 2등주 ×0.5, 무한종베 ×0.5, K1 강함·보통 테마 ×0.5.");
+    L.push("");
+    L.push(`## 2. 기대수익 점수표(${mk.slice(0, 4)}-${mk.slice(4)} 적용)`);
+    if (card) {
+      L.push(`기대수익 = 기본점 ${pp(card.base)} + 항목마다 해당 칸 점수 하나씩 합(「기법 × 시장중심 1·2등주」는 시장중심 1·2등주일 때만) + K1 가점 ${pp(card.k1_bonus)}. 학습 거래 ${card.n.toLocaleString()}건.`);
+      L.push("| 항목 | 칸 | 점수 |"); L.push("|---|---|---:|");
+      card.rows.forEach((x) => L.push(`| ${x[0]} | ${x[1]} | ${pp(x[2])} |`));
+    } else L.push("(이 달 점수표 없음)");
+    L.push("");
+    L.push(`## 3. 시장 상태(${ymd(v.date)})`);
+    L.push(`- 코스닥 5일 등락 ${pct(v.kq5, 2)} → 비중 ×${v.weight} · 코스닥 일목120 괴리 ${v.kq_gap == null ? "-" : pct(v.kq_gap, 2)}`);
+    L.push(`- 보유 ${held.length}종목 · 빈칸 ${free}칸 · 보유: ${v.held.map((h) => `${h["종목명"]}(${h["기법"]}, ${h["테마"] || "테마 없음"})`).join(", ") || "없음"}`);
+    L.push("");
+    const one = (r) => {
+      if (r.exclude) return `- (제외) ${r.name}(${r.code}) · ${r.tech} · 기대수익 ${pp(r.er)} · ${r.exclude}`;
+      const parts = (r.ev_parts || []).map((x) => `${x[0]}=${x[1]}(${pp(x[2])})`).join(" · ");
+      const head = `- ${r.name}(${r.code}) · ${r.tech} · ${r.grade} · 테마 ${r.theme || "없음"} · 전날 종가 ${fmt(r.close)}(${pct(r.chg, 1)})` +
+        (r.kind === "close" ? "" : ` · 지정가 ${fmt(r.line)}(${pct(r.gap, 1)})`) + ` · 비중 ×${r.wb} · 1차 ${fmt(r.b1)}원`;
+      return [head, `  입력 칸: ${parts || "-"}${r.ev_bonus ? ` · K1 가점(${pp(r.ev_bonus)})` : ""}`,
+        `  [검산용] 기본점 ${pp(r.ev_base || 0)} + 칸 합계 → 기대수익 ${pp(r.er)}${r.exclude ? ` · 제외: ${r.exclude}` : ""}`,
+        r.kind === "close" ? `  장 마감 전 조건: ${r.check}` : ""].filter(Boolean).join("\n");
+    };
+    const lim = v.rows.filter((r) => r.kind !== "close").sort((a, b) => b.er - a.er), cls_ = v.rows.filter((r) => r.kind === "close").sort((a, b) => b.er - a.er);
+    L.push(`## 4. 지정가 후보(${lim.length}선, 통과 ${ok.length})`); lim.forEach((r) => L.push(one(r)));
+    L.push(""); L.push(`## 5. 종가 매수 후보(무한종베·K1, ${cls_.length}선, 통과 ${okc.length})`); cls_.forEach((r) => L.push(one(r)));
+    L.push(""); L.push("## 6. 부탁");
+    L.push("1) 후보마다 기본점과 칸 점수를 더해 기대수익을 다시 계산하고 [검산용] 값과 맞는지 확인. 2) 기대수익 1% 넘고 제외 사유 없는 후보를 높은 순으로, 같은 테마 2종목·빈칸 수 제한을 지켜 지정가 주문 목록과 종가 매수 후보 목록을 만들기. 3) 종가 매수 후보는 15:10 시세(시가·고가·저가·현재가)를 주면 조건 충족 여부를 판정.");
+    return L.join("\n");
+  }
   function render() {
     const v = N.by[$("#nDate").value], view = $("#nView").value, cap = N.rule.theme_cap, slots = N.rule.slots;
     const held = $("#nHeld").value.split(/[,，\s]+/).map((x) => x.trim()).filter(Boolean).map((x) => (/^\d{6}$/.test(x) ? x : n2c[x] || x));
@@ -286,6 +337,8 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
         <td class="num ${cls(r.er - N.rule.thr)}">${pct(r.er)}</td><td class="num">${wcell(r)}</td>
         <td class="lines">${esc(r.exclude || r.check)}${!r.exclude && ok.some((x) => x.code === r.code) ? `<br><b style="color:var(--amber)">같은 종목 지정가(${ok.filter((x) => x.code === r.code).map((x) => x.tech + " " + fmt(x.line)).join(", ")})가 먼저 체결되면 이 종가 매수는 건너뜀</b>` : ""}<br><span class="count">${esc(r.detail || "")}</span></td><td>${r.exclude ? "" : real}</td></tr>`;
     }).join("") || `<tr><td colspan="11" class="empty">통과한 종가 판단 후보가 없어요.</td></tr>`;
+    $("#nLLM").value = llmText(v, ok, okc, held, free);
+    $("#nLLMInfo").textContent = `${(v.rows || []).length}개 선 · ${$("#nLLM").value.length.toLocaleString()}자`;
     $$("#nClose tr.row").forEach((tr) => tr.addEventListener("click", () => { $$("#nTable tr.sel, #nClose tr.sel").forEach((x) => x.classList.remove("sel")); tr.classList.add("sel"); showCand(CROWS[+tr.dataset.i], v); }));
     const H = v.held;
     const hrow = (h) => `<tr><td><b>${esc(h["종목명"])}</b></td><td>${esc(h["기법"])}</td><td>${ymd(h["매수일"])}</td><td class="num">${fmt(h["매수가"])}</td><td class="lines">${h["매도일"] ? `${ymd(h["매도일"])} ${esc(h["매도사유"])}` : esc(h["매도사유"])}</td><td class="num ${cls(h["손익"])}">${man(h["손익"])}</td></tr>`;
@@ -307,7 +360,8 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
       ${r.tp ? `<span class="k">익절</span><span>${r.tech === "K3" ? "+20% · 2일 보유" : r.kind === "close" ? `매수가 +${Math.round((r.tp_pct || 0.07) * 100)}% · 5일 보유(추매 전, 값은 0.236선 기준)` : `+${Math.round((r.tp_pct || 0.07) * 100)}% · 5일 보유(추매 전)`}</span><b>${fmt(r.tp)}</b>` : `<span class="k">매도</span><span>다음 날 시가 전량</span><b></b>`}
       ${r.sl ? `<span class="k">손절</span><span>-10%</span><b>${fmt(r.sl)}</b>` : ""}
       <span class="k">근거</span><span class="lines" style="grid-column:2/4">${esc(r.detail || "")}${r.drop20 != null ? ` · 20일 고점 대비 ${pct(r.drop20, 1)}` : ""}${r.since != null ? ` · 셋업 뒤 ${r.since}일` : ""} · 앞번 K 반등 ${esc(r.prevKc)}${r.tv5 != null ? ` · 5일 대금 ${fmt(r.tv5)}억` : ""}</span>
-      ${r.exclude ? `<span class="k">제외</span><span class="neg" style="grid-column:2/4">${esc(r.exclude)}</span>` : ""}</div>`;
+      ${r.exclude ? `<span class="k">제외</span><span class="neg" style="grid-column:2/4">${esc(r.exclude)}</span>` : ""}</div>
+      ${evBox(r)}`;
     try {
       const ch = await loadChart(r.code); const rows = ch.bars.rows, i1 = rows.findIndex((x) => x[0] > iso(v.date));
       const end = i1 < 0 ? rows.length : Math.min(rows.length, i1 + 1);
@@ -320,6 +374,16 @@ window.addEventListener("resize", () => { if (!$("#tab-sum").hidden) drawEquity(
     } catch (e) { $("#nChart").innerHTML = `<div class="err">${esc(e.message)}</div>`; }
   }
   $("#nDate").addEventListener("change", () => { setHeld(); render(); $("#nSide").innerHTML = '<div class="empty">후보를 고르면 차트에 지정가·추매·익절·손절 선이 나와요.</div>'; });
+  $("#nLLMCopy").addEventListener("click", async () => { const t = $("#nLLM"); t.select(); try { await navigator.clipboard.writeText(t.value); $("#nLLMInfo").textContent = "복사했어요"; } catch (e) { document.execCommand("copy"); $("#nLLMInfo").textContent = "복사했어요"; } });
+  (function evCardRender() {
+    const ks = Object.keys(N.scorecard || {}).sort(); if (!ks.length) return;
+    const c = N.scorecard[ks[ks.length - 1]];
+    $("#evCardInfo").textContent = `${c.month.slice(0, 4)}-${c.month.slice(4)} 적용 · 학습 ${c.n.toLocaleString()}건 · 기본점 ${pp(c.base)} · K1 가점 ${pp(c.k1_bonus)}`;
+    let last = "";
+    $("#evCard").innerHTML = "<thead><tr><th>항목</th><th>칸</th><th class='num'>점수</th></tr></thead><tbody>" +
+      c.rows.map((x) => { const h = x[0] !== last ? `<tr class="ghead"><td colspan="3">${esc(x[0])}</td></tr>` : ""; last = x[0];
+        return h + `<tr><td></td><td>${esc(x[1])}</td><td class="num ${x[2] >= 0 ? "pos" : "neg"}">${pp(x[2])}</td></tr>`; }).join("") + "</tbody>";
+  })();
   $("#nView").addEventListener("change", render);
   $("#nHeld").addEventListener("change", render);
   setHeld(); render();
