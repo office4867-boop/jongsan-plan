@@ -84,7 +84,7 @@ $$(".tab").forEach((b) => b.addEventListener("click", () => {
   $$(".tab").forEach((x) => x.classList.toggle("active", x === b));
   $$(".tab-page").forEach((p) => (p.hidden = p.id !== "tab-" + b.dataset.tab));
 }));
-$("#warn").innerHTML = `<b>검토용 · 투자 권유 아님</b>이에요. 종산 매매보드에는 반영하지 않았어요. 일봉 모의 체결(호가·미체결·매수 수수료 빠짐)이고, 규칙은 ${ymd(S.start)}~${ymd(S.end)} 자료로 골랐어요.`;
+
 $("#foot").insertAdjacentText("beforeend", ` 만든 시각 ${D.built}.`);
 
 /* 차트 파일(종목별 js) 불러오기 */
@@ -147,7 +147,7 @@ renderLog();
 
 /* ---------------- 다음날 후보 */
 (function () {
-  if (!window.N || !N.dates.length) { $("#nWarn").textContent = "후보 자료(data/next.js)가 없어요. next_cands.py를 먼저 돌려 주세요."; return; }
+  if (!window.N || !N.dates.length) { $("#nInfo").textContent = "후보 자료(data/next.js)가 없어요."; return; }
   const dates = N.dates.slice().reverse();
   $("#nDate").innerHTML = dates.map((d) => `<option value="${d}">${ymd(d)} → ${ymd(N.by[d].next)}</option>`).join("");
   const nameOf = {}; dates.forEach((d) => { N.by[d].rows.concat(N.by[d].leaders).forEach((r) => (nameOf[r.code] = r.name)); });
@@ -235,9 +235,6 @@ renderLog();
     CROWS = view === "all" ? okc.concat(v.rows.filter((r) => r.exclude && r.kind === "close").sort(byPrio)) : okc;
     const w = v.weight, nLead = new Set(v.leaders.map((x) => x.theme)).size;
     const res = v.rows.some((r) => r.real);
-    $("#nWarn").innerHTML = `<b>검토용 · 투자 권유 아님</b> · 종산 매매보드 미반영. 기준일 ${ymd(v.date)} 이브닝 md와 그날까지 일봉으로 계산했어요. 지정가는 기준일 지표로 구한 값이라 <b>다음 날 15일선·20일선이 움직이면 몇 호가 달라질 수 있어요</b>. 호가 단위 맞춤 전 가격이에요. <b>현금이 노는 날이 많은 건 정상</b>이에요(1·2등주 신호가 지정가에 닿는 날이 드묾). 「1차 기준(계좌 %)」으로 크기를 고르세요(보유 종목 금액은 모의 계좌 그대로).` +
-      (res ? ` 다음 거래일 ${ymd(v.next)} 일봉이 이미 있어 <b>「다음날 결과」에 저가 기준 체결 여부</b>를 적었어요.` : "") +
-      (v.date >= N.journal_end ? ` 모의 계좌 보유는 매매일지(~${ymd(N.journal_end)} 신호) 뒤를 같은 규칙으로 이어 붙인 값이에요(무한종베·K1 빠짐).` : "");
     $("#nMetrics").innerHTML = [["다음 거래일", ymd(v.next), `기준일 ${ymd(v.date)}`, ""], ["코스닥 5일", pct(v.kq5, 1), (v.kq5 < -0.01 ? "가점 +1(-1%↓ 하락 뒤)" : v.kq5 > 0.025 ? "비중 ×0.5(+2.5%↑ 급등 뒤)" : "가점·줄임 없음"), cls(v.kq5)],
       ["보유 · 빈칸", `${held.length} · ${free}`, manual.length ? `직접 입력: ${manual.map((c) => nameOf[c] || D.names[c] || c).join(", ")} — 모의 계좌엔 없음` : `최대 ${slots}종목(꼭 채우지 않음) · 모의 계좌 그대로`, manual.length ? "neg" : ""], ["남은 현금", `${fmt(cashFree / 1e4)}만`, `1억 - 보유 투입 - 보유 종목 추매 예정 몫 (${acc(cashFree / CAP, 0)})`, ""], ["걸 주문", `${hang}건`, `종목 ${hc.size}개 · 1차 합 ${fmt(amt / 1e4)}만(계좌 ${acc(amt / CAP, 0)}) — 체결로 현금이 차면 남은 주문 취소`, ""],
       ["종가 판단 후보", `${okc.length}건`, `통과 / 전체 ${okc.length} / ${v.rows.filter((r) => r.kind === "close").length}`, ""], ["통과 / 전체 선", `${ok.length} / ${v.rows.filter((r) => r.kind !== "close").length}`, "등급 안(시장중심 1·2등주·일반 1등주) · 조건 충족", ""], ["시장중심 테마", `${nLead}개`, "1-1 5일↑ 종목 2개↑ 테마", ""]]
