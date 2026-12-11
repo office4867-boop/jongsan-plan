@@ -41,12 +41,13 @@ $("#cand").innerHTML = J.cand.length ? J.cand.map((c) => {
   if (c.run11 + 1 >= 5) a.push(`&gt; ${won(c.ext)}(엔벨+40%)면 안 함`);
   c.ban.forEach((b) => a.push(`<span class="neg">${esc(b)}</span>`));
   const b = [`현재가 &lt; <b>${won(k.m3)}</b>(3일선 아래)`, `대금 &lt; 어제 ${Math.round(k.tv).toLocaleString()}억`, `≥ ${won(k.ich)}(일목120)`];
-  if (!c.holding) b.push(`500억↑ 날: 최근 19일 ${k.n500_19}일 + 오늘 → 2일↑`);
+  if (!c.holding) b.push(k.n500_19 + 1 >= 2 ? `500억↑ 날: 최근 19일 ${k.n500_19}일 + 오늘 → 2일↑` : `<span class="neg">새로 시작 불가(500억↑ 날 ${k.n500_19}일)</span>`);
   return `<div class="card hcard"><h4>${esc(c.name)} <span class="pill">${c.code}</span> <span class="pill">${esc(c.theme)} · ${esc(c.kind)}</span>${c.holding ? ' <span class="pill core">모으기 보유</span>' : ""}</h4>
     <div class="lines">어제 종가 <b>${won(k.close)}</b> · 대금 ${Math.round(k.tv).toLocaleString()}억 · ${k.zone} · 테마 순위 ${c.rk} · 1-1 ${c.run11}일 연속 · 60일 1-1 ${Math.round(c.d11)}일 · 1-1 대금 ${Math.round(c.tv11).toLocaleString()}억</div>
     <div class="cond a"><span class="tag">A 종베 ${man(c.jb_amt)}</span>${a.join(" · ")}</div>
     <div class="cond b"><span class="tag">B 눌림 모으기 ${man(c.mo_amt)}</span>${b.join(" · ")}</div>
-    ${c.klines.length ? `<div class="cond k"><span class="tag">K선 지정가</span>${c.klines.map((x) => `${x.t} <b>${won(x.v)}</b>`).join(" · ")}</div>` : ""}</div>`;
+    ${c.rerun ? `<div class="cond a"><span class="tag">다시 종베</span>1-1 ≥ ${won(k.env11)} · 3일선 ≥ ${won(k.m3)} · 4일선 ≥ ${won(k.m4)} · 상한가·역망치 아님</div>` : ""}
+    ${c.klines.length ? `<div class="cond k"><span class="tag">K선 지정가${esc(c.knote || "")}</span>${c.klines.map((x) => `${x.t} <b>${won(x.v)}</b>`).join(" · ")}</div>` : ""}</div>`;
 }).join("") : `<div class="empty">후보 없음</div>`;
 
 /* 시장중심·대장 */
