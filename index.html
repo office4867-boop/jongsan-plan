@@ -36,11 +36,14 @@
   <section id="tab-today" class="tab-page">
     <div class="warn" id="tWarn"></div>
     <div class="metrics" id="tMetrics"></div>
+    <div class="card"><div class="card-head"><h3>오늘 주문표 — 시간 순서대로</h3><span class="lines">매도 먼저 · 가격은 지정가 또는 문턱 · 금액은 계좌 기준 B로 계산</span></div><div id="orders"></div></div>
+    <details class="more"><summary>종목별 자세한 규칙 펼치기(보유 · 대장 후보 · K5-2 대기)</summary>
     <div class="two">
       <div><div class="card"><div class="card-head"><h3>보유 — 오늘 할 일</h3><span class="count" id="hCount"></span></div><div id="hold"></div></div></div>
       <div><div class="card"><div class="card-head"><h3>대장 후보 — 종베냐 눌림 모으기냐(15:10)</h3><span class="count" id="cCount"></span></div><div id="cand"></div></div></div>
       <div><div class="card"><div class="card-head"><h3>K5-2 지정가 — 모으기와 따로(장중)</h3><span class="count" id="kCount"></span></div><div id="k52"></div></div></div>
     </div>
+    </details>
   </section>
 
   <section id="tab-lead" class="tab-page" hidden>

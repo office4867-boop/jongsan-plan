@@ -86,3 +86,19 @@ table.grid { width: 100%; border-collapse: collapse; font-size: .84rem; }
 .modal-box { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 12px; width: min(1100px, 100%); }
 .loading { opacity: .5; pointer-events: none; }
 .err { color: var(--red); }
+
+/* 시간 순 주문표(2026-12-12) */
+.ostep { margin-bottom: 14px; }
+.ohead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; padding: 8px 10px; background: var(--surface-2); border-radius: 9px; margin-bottom: 6px; }
+.ohead b { font-size: .95rem; } .ohead span { font-size: .76rem; color: var(--muted); } .ohead .count { margin-left: auto; }
+.otbl { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.otbl th { text-align: left; font-size: .72rem; color: var(--muted); font-weight: 600; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.otbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.otbl td.num, .otbl th.num { text-align: right; white-space: nowrap; }
+.otbl .ocond { color: var(--muted); font-size: .8rem; line-height: 1.45; }
+.bs { display: inline-block; min-width: 38px; text-align: center; padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: .78rem; margin-right: 4px; }
+.bs.buy { background: var(--red-soft); color: var(--red); } .bs.sell { background: var(--blue-soft); color: var(--blue); }
+.faint { color: var(--faint); font-size: .74rem; }
+.empty.small { padding: 8px; text-align: left; }
+details.more > summary { cursor: pointer; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; font-weight: 600; }
+details.more[open] > summary { margin-bottom: 12px; }

@@ -24,10 +24,11 @@ $("#tMetrics").innerHTML = [
   metric("종베 승률(올해)", pct(S.jb_win), `${S.jb_n}건 · ${man(S.jb_pnl)}`, ""),
   metric("모으기 승률(올해)", pct(S.mo_win), `${S.mo_n}회 · ${man(S.mo_pnl)}`, ""),
   metric("K5-2 승률(올해)", pct(S.k52_win), `${S.k52_n}건 · ${man(S.k52_pnl)}`, ""),
+  metric("대형주 추세", J.big.regime ? "국면 중" : "국면 아님", `코스피 대금 ${J.big.ratio.toFixed(2)}배(기준 ${J.big.R}) · 올해 ${J.big.n}건 ${man(S.big_pnl)}`, J.big.regime ? "pos" : ""),
 ].join("");
 $("#hCount").textContent = `${J.hold.length}건`;
 $("#hold").innerHTML = J.hold.length ? J.hold.map((h) => {
-  const head = h.type === "종베" || h.type === "K5-2"
+  const head = h.type === "종베" || h.type === "K5-2" || h.type === "대형주"
     ? `${ymd(h.day)} ${h.type === "K5-2" ? "매수" : "종가"} ${won(h.entry)} · ${won(h.amt)}`
     : `첫 매수 ${ymd(h.first)} · ${h.buys}번 · 평단 <b>${won(h.avg)}</b> · ${won(h.amt)} · 남은 한도 ${won(Math.max(h.room, 0))}${h.brk ? " · <b class='neg'>추세 이탈 대기</b>" : ""}`;
   const adds = h.type === "모으기" && !h.brk
@@ -55,6 +56,20 @@ $("#kCount").textContent = `${J.k52.length}종목`;
 $("#k52").innerHTML = J.k52.length ? `<table class="tbl"><tr><th>종목</th><th>테마</th><th class="num">내일 엔벨 하단</th><th class="num">어제 종가 대비</th><th class="num">금액</th></tr>` +
   J.k52.map((r) => `<tr><td>${esc(r.name)} <span class="pill">${r.code}</span></td><td>${esc(r.theme || "-")}</td><td class="num"><b>${won(r.line)}</b></td><td class="num">${(r.gap * 100).toFixed(1)}%</td><td class="num">${man(r.amt)}</td></tr>`).join("") + "</table>"
   : `<div class="empty">대기 종목 없음</div>`;
+
+/* 시간 순 주문표 */
+const WHEN = [["open", "① 장 시작(9:00) — 시가 보고", "전날 저녁에 조건 확인, 시가가 나오면 바로"],
+              ["intra", "② 장중 — 지정가 걸어 두기", "아침에 걸어 두고 닿으면 체결"],
+              ["close", "③ 15:10~15:20 — 종가 판단", "15:10 현재가로 판단해 동시호가(15:20~15:30)에 주문"]];
+$("#orders").innerHTML = WHEN.map(([w, t, s]) => {
+  const rows = J.orders.filter((o) => o.when === w).sort((a, b) => (a.side !== b.side ? (a.side === "매도" ? -1 : 1) : (a.src === "K5-2") - (b.src === "K5-2")));
+  return `<div class="ostep"><div class="ohead"><b>${t}</b><span>${s}</span><span class="count">${rows.length}건</span></div>` +
+    (rows.length ? `<table class="otbl"><tr><th>매수/매도</th><th>종목</th><th class="num">가격</th><th class="num">금액</th><th>조건</th></tr>` +
+      rows.map((o) => `<tr><td><span class="bs ${o.side === "매수" ? "buy" : "sell"}">${o.side}</span><span class="pill">${esc(o.src)}</span></td>
+        <td><b>${esc(o.name)}</b> <span class="faint">${o.code}</span></td><td class="num">${o.price == null ? "시가·종가" : `<b>${won(o.price)}</b>`}</td>
+        <td class="num">${o.amt == null ? "-" : man(o.amt)}</td><td class="ocond">${esc(o.cond)}</td></tr>`).join("") + "</table>"
+      : `<div class="empty small">없음</div>`) + "</div>";
+}).join("");
 
 /* 시장중심·대장 */
 $("#leadT").innerHTML = `<tr><th>테마</th><th class="num">강도</th><th>대장</th><th class="num">60일 1-1 날수</th><th class="num">1-1 대금(억)</th></tr>` +
@@ -109,7 +124,8 @@ const RULES = [
   ["모으기 매도", "첫 매수 뒤 3거래일 안은 고가 평단 +5%, 그 뒤는 본절(+0.3%) 지정가 · 대금 늘며 양봉으로 평단 +1% 위 마감이면 종가 · 10거래일째 종가 기간 손절"],
   ["갭 절반 매도", "모으기 보유 중 시가가 전날 종가 +1% 이상이고 아직 목표가(평단 +5% 또는 본절) 아래면 시가에 절반 매도"],
   ["20일선 소량", "첫 매수 뒤 3거래일 지나도 못 팔면(지지부진) 저가가 20일선에 닿을 때마다 0.1B(기본 추매의 절반) 매수. 모으기 한도 1.0B"],
-  ["K5-2(따로)", "최근 63거래일 안 1등주였던 종목이 엔벨 하단(20일선×0.8)에 닿으면 그 값(시가가 더 낮으면 시가)에 0.3B 매수 → 매수가 +3% 매도 · 10거래일째 종가 정리. 1-1에 다시 오를 때까지 한 번. 모으기와 따로 계산"],
+  ["K5-2(따로)", "마지막 1-1 뒤 63거래일 안에 엔벨 하단(20일선×0.8)에 처음 닿는 대장(1등주였고, 앞선 15일선·20일선·일목120 눌림에서 +5% 반등을 줬던 종목)이면 그 값(시가가 더 낮으면 시가)에 0.3B 매수 → 매수가 +3% 매도 · 10거래일째 종가 정리. 모으기와 따로 계산"],
+  ["대형주 추세", "코스피 거래대금 20일 평균이 120일 평균의 1.3배↑(국면)일 때 그해 연초 시총 1·2위가 일목120 위(1구간)면 종가에 종목당 2,000만 매수 → 종가가 일목120 아래(2구간)면 전량 매도. 검증 1,000만당 2025 +2,307.2만 · 2026 +2,138.1만(각 2건), 보유 중 고점 뒤 최대 -36.8%"],
   ["추세 이탈", "하루 -7% 급락 또는 2구간 마감이면 팔지 않고 그날 종가 한 번 더 매수 → 고가가 마지막 매수가 +5%면 절반, 그 뒤 마지막 매수가(본절)면 나머지 · 반등 중 3일선 아래 음봉이면 1회 더 매수 · 10거래일 안 못 던지면 종가 정리"],
   ["올해 성과", `${ymd(S.start)}~${ymd(S.end)}: 합계 ${man(S.total)} · 종베 ${S.jb_n}건 승률 ${pct(S.jb_win)} · 모으기 ${S.mo_n}회 승률 ${pct(S.mo_win)} · 가장 나쁜 모으기 ${man(S.worst)}. 같은 해 자료로 고른 값이라 실제는 더 낮을 수 있어요`],
 ];
