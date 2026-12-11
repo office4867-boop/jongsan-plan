@@ -23,11 +23,12 @@ $("#tMetrics").innerHTML = [
   metric("대장 후보", `${J.cand.length}종목`, "종베 또는 눌림 모으기"),
   metric("종베 승률(올해)", pct(S.jb_win), `${S.jb_n}건 · ${man(S.jb_pnl)}`, ""),
   metric("모으기 승률(올해)", pct(S.mo_win), `${S.mo_n}회 · ${man(S.mo_pnl)}`, ""),
+  metric("K5-2 승률(올해)", pct(S.k52_win), `${S.k52_n}건 · ${man(S.k52_pnl)}`, ""),
 ].join("");
 $("#hCount").textContent = `${J.hold.length}건`;
 $("#hold").innerHTML = J.hold.length ? J.hold.map((h) => {
-  const head = h.type === "종베"
-    ? `${ymd(h.day)} 종가 ${won(h.entry)} · ${won(h.amt)}`
+  const head = h.type === "종베" || h.type === "K5-2"
+    ? `${ymd(h.day)} ${h.type === "K5-2" ? "매수" : "종가"} ${won(h.entry)} · ${won(h.amt)}`
     : `첫 매수 ${ymd(h.first)} · ${h.buys}번 · 평단 <b>${won(h.avg)}</b> · ${won(h.amt)} · 남은 한도 ${won(Math.max(h.room, 0))}${h.brk ? " · <b class='neg'>추세 이탈 대기</b>" : ""}`;
   const adds = h.type === "모으기" && !h.brk
     ? `<li>추매(매도 없을 때): 현재가 &lt; <b>${won(h.lv.m3)}</b>(3일선) · 대금 &lt; 전날 ${Math.round(h.lv.tv).toLocaleString()}억 · 현재가 ≥ ${won(h.lv.ich)}(일목120) → 종가 추매, 금액은 하락률 비례: ${h.adds.map((a) => `${won(a.at)} ×${a.mult.toFixed(1)} ${man(a.amt)}`).join(" · ")}</li>` : "";
@@ -49,6 +50,11 @@ $("#cand").innerHTML = J.cand.length ? J.cand.map((c) => {
     ${c.rerun ? `<div class="cond a"><span class="tag">다시 종베</span>1-1 ≥ ${won(k.env11)} · 3일선 ≥ ${won(k.m3)} · 4일선 ≥ ${won(k.m4)} · 상한가·역망치 아님</div>` : ""}
     ${c.klines.length ? `<div class="cond k"><span class="tag">K선 지정가${esc(c.knote || "")}</span>${c.klines.map((x) => `${x.t} <b>${won(x.v)}</b>`).join(" · ")}</div>` : ""}</div>`;
 }).join("") : `<div class="empty">후보 없음</div>`;
+
+$("#kCount").textContent = `${J.k52.length}종목`;
+$("#k52").innerHTML = J.k52.length ? `<table class="tbl"><tr><th>종목</th><th>테마</th><th class="num">내일 엔벨 하단</th><th class="num">어제 종가 대비</th><th class="num">금액</th></tr>` +
+  J.k52.map((r) => `<tr><td>${esc(r.name)} <span class="pill">${r.code}</span></td><td>${esc(r.theme || "-")}</td><td class="num"><b>${won(r.line)}</b></td><td class="num">${(r.gap * 100).toFixed(1)}%</td><td class="num">${man(r.amt)}</td></tr>`).join("") + "</table>"
+  : `<div class="empty">대기 종목 없음</div>`;
 
 /* 시장중심·대장 */
 $("#leadT").innerHTML = `<tr><th>테마</th><th class="num">강도</th><th>대장</th><th class="num">60일 1-1 날수</th><th class="num">1-1 대금(억)</th></tr>` +
@@ -98,9 +104,12 @@ const RULES = [
   ["금액 B", "1등주 1,000만 · 나머지 600만, 테마 점화 전이면 절반. 종목 수 제한 없음"],
   ["무한종베(강의안)", "종가 0.3B: 1-1 · 양봉 · 종가 ≥ 3일선 · 3일선 ≥ 엔벨 상단 · 역망치 아님 · 상한가 아님 · 대금 500억↑(1-1 첫 진입일은 300억↑ + 20일 평균 3배↑). 1-1 8일째↑는 테마 1위만, 엔벨 +40%↑ 이고 1-1 5일째↑면 안 함"],
   ["종베 매도", "다음 날 시가 ≥ 전날 종가면 시가 매도 · 갭 하락이면 고가가 매수가 +1%에 닿을 때 · 종가가 4일선 아래면 종가 손절. 갭·목표 매도 뒤 1-1에서 종가가 3·4일선 위면 그날 다시 종베"],
-  ["눌림 모으기", "종가 3일선 아래 · 대금 전날보다 감소 · 일목120 위 · 새로 시작은 최근 20일 500억↑ 2일↑ → 종가 0.2B. 또는 K3(15일선)·K4(20일선)·K5(일목120·엔벨 하단) 첫 터치(최근 10거래일 안 1등주였던 대장). 합 0.8B까지"],
+  ["눌림 모으기", "종가 3일선 아래 · 대금 전날보다 감소 · 일목120 위 · 새로 시작은 최근 20일 500억↑ 2일↑ → 종가 0.2B. 또는 K3(15일선)·K4(20일선)·K5(일목120·엔벨 하단 중 높은 값) 첫 터치(최근 10거래일 안 1등주였던 대장). 합 1.0B까지"],
   ["추매 비중", "평단 대비 하락률에 비례: 0.2B × (1 + 하락률/5%), 최대 4배(예: -10%면 3배)"],
   ["모으기 매도", "첫 매수 뒤 3거래일 안은 고가 평단 +5%, 그 뒤는 본절(+0.3%) 지정가 · 대금 늘며 양봉으로 평단 +1% 위 마감이면 종가 · 10거래일째 종가 기간 손절"],
+  ["갭 절반 매도", "모으기 보유 중 시가가 전날 종가 +1% 이상이고 아직 목표가(평단 +5% 또는 본절) 아래면 시가에 절반 매도"],
+  ["20일선 소량", "첫 매수 뒤 3거래일 지나도 못 팔면(지지부진) 저가가 20일선에 닿을 때마다 0.1B(기본 추매의 절반) 매수. 모으기 한도 1.0B"],
+  ["K5-2(따로)", "최근 63거래일 안 1등주였던 종목이 엔벨 하단(20일선×0.8)에 닿으면 그 값(시가가 더 낮으면 시가)에 0.3B 매수 → 매수가 +3% 매도 · 10거래일째 종가 정리. 1-1에 다시 오를 때까지 한 번. 모으기와 따로 계산"],
   ["추세 이탈", "하루 -7% 급락 또는 2구간 마감이면 팔지 않고 그날 종가 한 번 더 매수 → 고가가 마지막 매수가 +5%면 절반, 그 뒤 마지막 매수가(본절)면 나머지 · 반등 중 3일선 아래 음봉이면 1회 더 매수 · 10거래일 안 못 던지면 종가 정리"],
   ["올해 성과", `${ymd(S.start)}~${ymd(S.end)}: 합계 ${man(S.total)} · 종베 ${S.jb_n}건 승률 ${pct(S.jb_win)} · 모으기 ${S.mo_n}회 승률 ${pct(S.mo_win)} · 가장 나쁜 모으기 ${man(S.worst)}. 같은 해 자료로 고른 값이라 실제는 더 낮을 수 있어요`],
 ];
