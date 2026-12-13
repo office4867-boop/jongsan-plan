@@ -84,22 +84,23 @@
     <div class="card"><div class="card-head"><h3>오늘 점검표(check1510.md)</h3><a class="lines" href="./data/check1510.md" target="_blank">따로 열기</a></div><pre class="md" id="ck"></pre></div>
   </section>
   <section id="tab-long" class="tab-page" hidden>
-    <div class="warn">장기투자안(은하수 6개월 고점 돌파, 2026-12-13 추가) · 대장 모으기와 따로 운용하는 모의 계좌 · <b>코스피200·코스닥150 종목만</b>(반기별 시가총액 상위 200·150으로 대용, 12-13 반영) · 2019-10부터 10종목 균등 · 종가 체결 가정 · 상장폐지 종목이 자료에 없어 과거 성과는 낙관 쪽 · 투자 권유 아님</div>
+    <div class="warn">장기투자안 <b>v6 B</b>(레인보우식 감시·돌파 + 일목 아래 버티기, 2026-12-13 v5에서 교체) · 대장 모으기와 따로 운용하는 모의 계좌 · <b>코스피200·코스닥150 종목만</b>(반기별 시가총액 상위 200·150으로 대용) · 2019-10부터 10종목 균등 · 종가 체결 가정 · 상장폐지 종목이 자료에 없어 과거 성과는 낙관 쪽 · <b>일목 아래 버티기에는 손절선이 없어 한 종목 -50% 손실도 생김</b> · 투자 권유 아님</div>
     <div class="metrics" id="ltMetrics"></div>
-    <div class="card"><div class="card-head"><h3>보유 — 매도선(일목120)</h3><span class="lines">산 다음 날부터 저가가 일목120에 닿으면 그 값에 전량 매도(시가가 이미 아래면 시가)</span></div><div class="table-wrap"><table class="grid" id="ltHold"></table></div></div>
-    <div class="card"><div class="card-head"><h3>다음 거래일 매수 후보 — 이 조건을 모두 채우면 종가 매수</h3><span class="lines">기준봉·횡보 평균 500억은 이미 충족 · 종가가 6개월 최고가 10% 안 · 일목은 오늘 값</span></div><div class="table-wrap"><table class="grid" id="ltWatch"></table></div></div>
+    <div class="card"><div class="card-head"><h3>보유 — 다음 매도 조건</h3><span class="lines">흐름 = 산 날 빼고 최근 5일 평균 대금 500억 이상이면 강함 · 선 값은 오늘 기준</span></div><div class="table-wrap"><table class="grid" id="ltHold"></table></div></div>
+    <div class="card"><div class="card-head"><h3>감시 중 — 이 조건을 모두 채우면 그날 종가 매수</h3><span class="lines" id="ltWatchNote"></span></div><div class="table-wrap"><table class="grid" id="ltWatch"></table></div></div>
     <div class="two">
       <div class="card"><div class="card-head"><h3>최근 30거래일 매수 신호</h3></div><div class="table-wrap"><table class="grid" id="ltSig"></table></div></div>
       <div class="card"><div class="card-head"><h3>연도별 모의 계좌 수익</h3></div><div class="table-wrap"><table class="grid" id="ltYear"></table></div></div>
     </div>
-    <div class="card"><div class="card-head"><h3>운용 규칙</h3></div><table class="grid rules">
-      <tr><td>기준봉</td><td>직전 6개월(120거래일) 양봉 중 거래대금이 가장 큰 봉, <b>500억 이상</b></td></tr>
-      <tr><td>횡보</td><td>기준봉 뒤 <b>10거래일 이상</b> 지나고, 기준봉 다음날~전날 <b>평균 거래대금 500억 이상</b></td></tr>
-      <tr><td>매수</td><td><b>양봉</b> · 종가 &gt; 직전 6개월 최고가 · 종가 &gt; 일목120 · 거래대금 &gt; 기준봉 대금 → 그날 종가</td></tr>
-      <tr><td>이격 규칙</td><td>종가가 일목120보다 <b>35% 이상</b> 위면 거래대금이 기준봉의 <b>1.5배 이상</b>이어야 매수</td></tr>
-      <tr><td>매도</td><td>산 다음 날부터 저가가 <b>일목120에 닿으면</b> 전량</td></tr>
-      <tr><td>계좌</td><td>10종목 균등(계좌 평가액의 1/10씩) · 같은 날 신호가 넘치면 거래대금 큰 순 · 비용 왕복 0.25%</td></tr>
-      <tr><td>검증</td><td>앞 기간(2019-10~2022)에서 이격 기준을 고르고 뒤 기간(2023~2026-12)에서 확인. 이격 35%안, 지수 종목만: 앞 +53.7%·낙폭 -25.8% / 뒤(새 계좌) +223.8%·낙폭 -28.0% (코스피 앞 +7.9%·뒤 +127.5%). 전체 종목일 때는 앞 +38.5%·뒤 +197.7%, 2019-10~ +312.1%·낙폭 -39.5%. 신호 1건 중앙값은 손해, 소수 대박이 수익을 만드는 구조</td></tr>
+    <div class="card"><div class="card-head"><h3>운용 규칙 (v6 B)</h3></div><table class="grid rules">
+      <tr><td>감시 시작</td><td><b>양봉</b> · 거래대금이 직전 60일 평균의 <b>4배 이상</b>이면서 <b>300억 이상</b> · 종가가 일목120의 85% 이상 → 그 봉의 고가·대금이 기준</td></tr>
+      <tr><td>감시 갱신</td><td>감시 중 기준 대금 이상인 새 감시봉이 나오거나 감시가 60거래일 넘게 묵으면 그 봉으로 새로 시작 · 기준보다 약한 봉이 고가를 넘으면 「대금 모자란 돌파」로 대기 · 120거래일 지나면 감시 끝</td></tr>
+      <tr><td>매수</td><td>감시 시작 뒤 <b>3거래일 이상</b> · <b>양봉</b> · 종가 &gt; 감시 시작 뒤 최고가 · 거래대금 ≥ <b>감시봉 대금</b> → 그날 종가</td></tr>
+      <tr><td>흐름 약함</td><td>(최근 5일 평균 대금 500억 미만) 엔벨 상단(20일선+20%) 닿으면 전량 · 저가가 20일선·매수가 중 큰 값에 닿으면 전량</td></tr>
+      <tr><td>흐름 강함</td><td>20일선 <b>처음 닿으면 절반</b> · 그 뒤 20일 평균 2배 이상 대금 음봉이면 전량 · 그 뒤 평단+5% 안까지 밀렸다가 <b>첫 반등 양봉</b>에 전량</td></tr>
+      <tr><td>일목120 닿음</td><td>이익 구간이면 전량 · <b>손실 구간이면 버티기</b>: 5일 평균 대금 500억 아래로 마르면 종가 전량 / 고가가 매수가에 닿으면 매수가에 전량(본절) / 매수일보다 큰 대금 양봉이 매수가 위에서 마감하면 버티기 끝</td></tr>
+      <tr><td>계좌</td><td>10종목 균등(계좌 평가액의 1/10씩) · 같은 날 신호가 넘치면 거래대금 큰 순 · 일부 매도 반영 · 비용 왕복 0.25%</td></tr>
+      <tr><td>검증</td><td>지수 종목만, 2019-10~: 계좌 +540.0% · 최대낙폭 -45.2% (코스피 +144.4% · -48.5%). 앞(2019-10~2022) +124.6% · 뒤(2023~, 새 계좌) +151.8% · 낙폭 -45.2%. 매수 순서를 무작위로 10번 바꾸면 +498%~+858%로 운에 따른 차이가 큼. 신호 1건 평균 +2.2%·중앙값 -0.2%·승률 35% — 소수 대박이 수익을 만드는 구조. 같은 조건의 v5 이격35%는 +397.8% · 낙폭 -28.0%</td></tr>
     </table></div>
     <div class="card"><div class="card-head"><h3>최근 매도 기록(모의 계좌)</h3></div><div class="table-wrap"><table class="grid" id="ltTr"></table></div></div>
   </section>
@@ -112,25 +113,27 @@
 (() => {
   const L = window.LT; if (!L) return;
   const P = L.perf, d = (x) => (x == null || isNaN(x) ? "-" : Math.round(x).toLocaleString("ko-KR"));
-  const eok = (x) => `${Math.round(x).toLocaleString("ko-KR")}억`;
+  const eok = (x) => (x == null ? "-" : `${Math.round(x).toLocaleString("ko-KR")}억`);
   const tbl = (id, head, rows) => { document.getElementById(id).innerHTML = `<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="${head.length}" class="empty">없음</td></tr>`}</tbody>`; };
+  const near = L.watch.filter((w) => w.to_high <= 0.15);
   document.getElementById("ltMetrics").innerHTML = [
     metric("기준일", L.date, "가격 DB 마지막 거래일"),
     metric("보유", `${L.hold.length} / ${L.slots}종목`, L.hold.map((h) => h.name).join(", ") || "없음"),
-    metric("다음 거래일 후보", `${L.watch.length}종목`, "돌파하면 종가 매수"),
-    metric("모의 계좌 누적", pct(P.cum), `${P.start}부터 · 매매 ${P.n_trades}건`, cls(P.cum)),
+    metric("감시 중", `${L.watch.length}종목`, `고가까지 15% 안 ${near.length}종목`),
+    metric("모의 계좌 누적", pct(P.cum), `${P.start}부터 · 매매 ${P.n_trades}건 · 승률 ${pct(P.win)}`, cls(P.cum)),
     metric("최대낙폭", pct(P.mdd), "계좌 평가액 기준", "neg"),
     metric("올해", pct(P.ytd), "2026년", cls(P.ytd)),
   ].join("");
-  tbl("ltHold", ["종목", "매수일", "매수가", "현재가", "수익", "매도선(일목120)", "매도선까지", "보유일"],
-    L.hold.map((h) => `<tr><td>${esc(h.name)} <span class="faint">${h.code}</span></td><td>${h.buy}</td><td class="num">${d(h.buy_px)}</td><td class="num">${d(h.close)}</td><td class="num ${cls(h.ret)}">${pct(h.ret)}</td><td class="num">${d(h.kijun)}</td><td class="num neg">${pct(h.to_kijun)}</td><td class="num">${h.days}일</td></tr>`));
-  tbl("ltWatch", ["종목", "현재가", "돌파 가격(6개월 최고가 초과)", "남은 상승", "일목120", "돌파 때 이격", "필요 거래대금(초과)", "기준봉", "횡보 평균 대금", "오늘 대금"],
-    L.watch.map((w) => `<tr><td>${esc(w.name)} <span class="faint">${w.code}</span></td><td class="num">${d(w.close)}</td><td class="num">${d(w.high6)}</td><td class="num">${pct(w.to_high)}</td><td class="num">${d(w.kijun)}</td><td class="num">${pct(w.gap)}${w.gap >= 0.35 ? ' <span class="pill">1.5배</span>' : ""}</td><td class="num"><b>${eok(w.need_tv)}</b></td><td>${w.ref_day} · ${eok(w.ref_tv)}</td><td class="num">${eok(w.base_tv)}</td><td class="num">${eok(w.tv)}</td></tr>`));
-  tbl("ltSig", ["매수일", "종목", "매수가", "대금", "기준봉", "결과"],
-    L.sig.map((s) => `<tr><td>${s.buy}</td><td>${esc(s.name)}${s.held ? ' <span class="pill">보유</span>' : ""}</td><td class="num">${d(s.buy_px)}</td><td class="num">${eok(s.tv)}</td><td>${s.ref_day} · ${eok(s.ref_tv)}</td><td class="num ${cls(s.ret)}">${s.sell ? `${s.sell} 매도 ` : "보유 중 "}${pct(s.ret)}</td></tr>`));
+  tbl("ltHold", ["종목", "매수일", "매수가", "현재가", "수익", "남은 비중", "상태", "5일 평균 대금", "다음 매도 조건", "보유일"],
+    L.hold.map((h) => `<tr><td>${esc(h.name)} <span class="faint">${h.code}</span></td><td>${h.buy}</td><td class="num">${d(h.buy_px)}</td><td class="num">${d(h.close)}</td><td class="num ${cls(h.ret)}">${pct(h.ret)}</td><td class="num">${Math.round(h.left * 100)}%</td><td><span class="pill">${esc(h.mode)}</span></td><td class="num">${eok(h.flow)}</td><td>${esc(h.next)}</td><td class="num">${h.days}일</td></tr>`));
+  document.getElementById("ltWatchNote").textContent = `고가까지 15% 안 ${near.length}종목만 표시(전체 감시 ${L.watch.length}종목) · 감시 3거래일째부터 매수 가능 · 일목은 오늘 값`;
+  tbl("ltWatch", ["종목", "현재가", "돌파 가격(감시 뒤 최고가 초과)", "남은 상승", "필요 거래대금(이상)", "오늘 대금", "일목120", "돌파 때 이격", "감시 시작", "매수 가능"],
+    near.map((w) => `<tr><td>${esc(w.name)} <span class="faint">${w.code}</span></td><td class="num">${d(w.close)}</td><td class="num">${d(w.hi)}</td><td class="num">${pct(w.to_high)}</td><td class="num"><b>${eok(w.need_tv)}</b></td><td class="num">${eok(w.tv)}</td><td class="num">${d(w.kijun)}</td><td class="num">${pct(w.gap)}</td><td>${w.start} <span class="faint">(${w.age}일째)</span></td><td>${w.ready ? "가능" : '<span class="faint">아직</span>'}</td></tr>`));
+  tbl("ltSig", ["매수일", "종목", "매수가", "대금", "결과"],
+    L.sig.map((s) => `<tr><td>${s.buy}</td><td>${esc(s.name)}${s.held ? ' <span class="pill">계좌 매수</span>' : ""}</td><td class="num">${d(s.buy_px)}</td><td class="num">${eok(s.tv)}</td><td class="num ${cls(s.ret)}">${s.sell ? `${s.sell} ${esc(s.why)} ` : "보유 중 "}${pct(s.ret)}</td></tr>`));
   tbl("ltYear", ["연도", "계좌 수익"], Object.entries(P.years).map(([y, v]) => `<tr><td>${y}${y === "2019" ? "(10월~)" : ""}</td><td class="num ${cls(v)}">${pct(v)}</td></tr>`));
-  tbl("ltTr", ["종목", "매수일", "매도일", "보유일", "수익"],
-    L.trades.map((t) => `<tr><td>${esc(t.name)} <span class="faint">${t.code}</span></td><td>${t.buy}</td><td>${t.sell}</td><td class="num">${t.days}일</td><td class="num ${cls(t.ret)}">${pct(t.ret)}</td></tr>`));
+  tbl("ltTr", ["종목", "매수일", "매도일", "보유일", "매도 이유", "수익"],
+    L.trades.map((t) => `<tr><td>${esc(t.name)} <span class="faint">${t.code}</span></td><td>${t.buy}</td><td>${t.sell}</td><td class="num">${t.days}일</td><td>${esc(t.why)}</td><td class="num ${cls(t.ret)}">${pct(t.ret)}</td></tr>`));
 })();
 </script>
 </body>
