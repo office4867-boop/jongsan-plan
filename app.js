@@ -20,7 +20,7 @@ $("#tWarn").innerHTML = `<b>${ymd(S.next)} 장 마감 전(15:10) 판단용</b> �
 $("#tMetrics").innerHTML = [
   metric("시장중심 테마", J.mc.map((m) => m.theme).join(" · "), "최근 5일 1-1 5일 유지 종목 수 상위 3"),
   metric("보유", `${J.hold.length}건`, J.hold.map((h) => h.name).join(", ")),
-  metric("대장 후보", `${J.cand.length}종목`, "종베 또는 눌림 모으기"),
+  metric("매수 후보", `${J.cand.length}종목`, `대장 ${J.cand.filter((c) => !c.only_jb).length} · 종베용 ${J.cand.filter((c) => c.only_jb).length}`),
   metric("종베 승률(올해)", pct(S.jb_win), `${S.jb_n}건 · ${man(S.jb_pnl)}`, ""),
   metric("모으기 승률(올해)", pct(S.mo_win), `${S.mo_n}회 · ${man(S.mo_pnl)}`, ""),
   metric("K5-2 승률(올해)", pct(S.k52_win), `${S.k52_n}건 · ${man(S.k52_pnl)}`, ""),
@@ -47,7 +47,7 @@ $("#cand").innerHTML = J.cand.length ? J.cand.map((c) => {
   return `<div class="card hcard"><h4>${esc(c.name)} <span class="pill">${c.code}</span> <span class="pill">${esc(c.theme)} · ${esc(c.kind)}</span>${c.holding ? ' <span class="pill core">모으기 보유</span>' : ""}</h4>
     <div class="lines">어제 종가 <b>${won(k.close)}</b> · 대금 ${Math.round(k.tv).toLocaleString()}억 · ${k.zone} · 테마 순위 ${c.rk} · 1-1 ${c.run11}일 연속 · 60일 1-1 ${Math.round(c.d11)}일 · 1-1 대금 ${Math.round(c.tv11).toLocaleString()}억</div>
     <div class="cond a"><span class="tag">A 종베 ${man(c.jb_amt)}</span>${a.join(" · ")}</div>
-    <div class="cond b"><span class="tag">B 눌림 모으기 ${man(c.mo_amt)}</span>${b.join(" · ")}</div>
+    ${c.only_jb ? `<div class="cond b"><span class="tag">종베용</span>5일 대금 ${Math.round(c.tv5).toLocaleString()}억 · 테마 안 ${c.r5}위 · 내일은 최근 4일 ${Math.round(c.tv4).toLocaleString()}억 + 내일 대금으로 3위 안일 때만 · 모으기 안 함</div>` : `<div class="cond b"><span class="tag">B 눌림 모으기 ${man(c.mo_amt)}</span>${b.join(" · ")}</div>`}
     ${c.rerun ? `<div class="cond a"><span class="tag">다시 종베</span>1-1 ≥ ${won(k.env11)} · 3일선 ≥ ${won(k.m3)} · 4일선 ≥ ${won(k.m4)} · 상한가·역망치 아님</div>` : ""}
     ${c.klines.length ? `<div class="cond k"><span class="tag">K선 지정가${esc(c.knote || "")}</span>${c.klines.map((x) => `${x.t} <b>${won(x.v)}</b>`).join(" · ")}</div>` : ""}</div>`;
 }).join("") : `<div class="empty">후보 없음</div>`;
@@ -74,6 +74,11 @@ $("#orders").innerHTML = WHEN.map(([w, t, s]) => {
 /* 시장중심·대장 */
 $("#leadT").innerHTML = `<tr><th>테마</th><th class="num">강도</th><th>대장</th><th class="num">60일 1-1 날수</th><th class="num">1-1 대금(억)</th></tr>` +
   J.leaders.map((r) => `<tr><td>${esc(r.theme)}</td><td class="num">${(J.mc.find((m) => m.theme === r.theme)?.power ?? 0).toFixed(1)}</td><td>${esc(r.name)} <span class="pill">${r.code}</span></td><td class="num">${r.d11 == null ? "-" : Math.round(r.d11)}</td><td class="num">${r.tv11 == null ? "-" : Math.round(r.tv11).toLocaleString()}</td></tr>`).join("");
+
+$("#jb5T").innerHTML = `<tr><th>테마</th><th class="num">순위</th><th>종목</th><th class="num">5일 대금(억)</th><th>금액</th></tr>` +
+  J.jb5.map((r) => `<tr><td>${esc(r.theme)}</td><td class="num">${r.r}</td><td>${esc(r.name)} <span class="pill">${r.code}</span></td><td class="num">${Math.round(r.tv5).toLocaleString()}</td><td>${r.lead ? "대장이면서 매수 등급이면 0.3B, 아니면 180만" : "180만"}</td></tr>`).join("");
+$("#watchT").innerHTML = `<tr><th>날짜</th><th>종목</th><th>테마</th><th class="num">1-1 며칠째</th><th class="num">대금(억)</th><th class="num">종가</th><th>종베 모양</th><th class="num">다음 날 시가</th></tr>` +
+  (J.watch.map((r) => `<tr><td>${ymd(r.d)}</td><td>${esc(r.name)} <span class="pill">${r.code}</span></td><td>${esc(r.theme)}</td><td class="num">${r.run}</td><td class="num">${Math.round(r.tv).toLocaleString()}</td><td class="num">${won(r.close)}</td><td>${esc(r.sig)}</td><td class="num ${cls(r.nxt)}">${r.nxt == null ? "-" : pct(r.nxt)}</td></tr>`).join("") || `<tr><td colspan="8">최근 5거래일 해당 종목 없음</td></tr>`);
 
 /* 매매 기록 */
 function drawTrades() {
@@ -117,6 +122,9 @@ const RULES = [
   ["대장", "테마 안에서 최근 60거래일 1-1 머문 날수가 테마 최고의 절반 이상인 종목 중 1-1 구간 거래대금 상위 3종목 + 그날 테마 1위(1등주). 대장만 매매(순환주는 매매 안 함 — 승률 우선)"],
   ["테마 순위", "강도 점수(엔벨 이격 · 3일선 이격 · 20일선 위 연속 일수 · 1-1 비율) 순. 단 60거래일 안 500억 큰 봉이 있고 2구간이 아닌 종목끼리 먼저 줄 세우고, 큰 봉 없는 종목은 그 뒤(2026-12-14 변경)"],
   ["매수 대상", "대장 중 1등주 · 1위와 0.10 이내 2등주 · 120거래일 안 같은 테마 1등주였던 종목 · 500억 강한 봉으로 1-1 첫 진입한 후발주. 종목 1-1에 올라간 날부터, 2구간 가면 다음 1-1까지 쉼"],
+  ["대장 명단(12/24 변경)", "60일 동안 1-1에 머문 날이 테마 최고의 절반 이상(최소 5일)인 종목 중 1-1 거래대금 상위 3 + 테마 1위. 마지막 1-1 뒤 2구간으로 내려간 식은 종목은 빼고 다음 종목이 들어옴. 모으기는 대장만"],
+  ["종베용 명단(12/24 추가)", "시장중심 테마마다 지금 1-1인 종목 중 최근 5일 거래대금 상위 3. 대장이 아니어도 무한종베 조건을 모두 맞추면 180만 종베, 모으기는 하지 않음. 1-1 8일째↑는 테마 1위만, 엔벨 +40%↑ 제한도 같음"],
+  ["관찰만(12/24 추가)", "시장중심 밖 테마에서 1-1 2~3일째이고 5일 거래대금이 테마 1위인 종목 중 그날 대금 많은 순 하루 2종목을 최근 5거래일만 보여 줌. 매수 안 함, 손익에도 넣지 않음"],
   ["금액 B", "1등주 1,000만 · 나머지 600만, 테마 점화 전이면 절반. 종목 수 제한 없음"],
   ["무한종베(강의안)", "종가 0.3B: 1-1 · 양봉 · 종가 ≥ 3일선 · 3일선 ≥ 엔벨 상단 · 역망치 아님 · 상한가 아님 · 대금 500억↑(1-1 첫 진입일은 300억↑ + 20일 평균 3배↑). 1-1 8일째↑는 테마 1위만, 엔벨 +40%↑ 이고 1-1 5일째↑면 안 함"],
   ["종베 매도", "다음 날 시가 ≥ 전날 종가면 시가 매도 · 갭 하락이면 고가가 매수가 +1%에 닿을 때 · 종가가 4일선 아래면 종가 손절. 갭·목표 매도 뒤 1-1에서 종가가 3·4일선 위면 그날 다시 종베"],
@@ -138,9 +146,9 @@ const PROMPT = `너는 종산 매매일지(대장 모으기)의 15:10 점검 도
 2) 점검표 맨 위 날짜가 오늘(한국 시간) 날짜와 다르면 「점검표가 오래됨 — 저녁 업데이트 확인」이라고만 답하고 끝내.
 3) 점검표 「시세」 주소를 열어 종목마다 openPrice(시가), highPrice(고가), lowPrice(저가), closePrice(현재가), accumulatedTradingValue(거래대금, 백만원 → 억원은 100으로 나눔)를 읽어. 숫자 속 쉼표는 지워.
    주소가 안 열리면 네이버 증권(finance.naver.com/item/main.naver?code=종목코드)에서 같은 값을 읽어.
-4) 현재가를 오늘 종가로 보고, 점검표의 문턱과 조건 그대로 계산해. 보유 매도(종베·모으기·K5-2 10일 정리·대형주 2구간) → 보유 추매 → 대장 후보(A 종베 조건을 모두 맞으면 종베, 아니면 B 눌림 모으기, 둘 다 아니면 대기) → 4번 대형주(국면일 때만 추세 매수·눌림 모으기) 순서.
+4) 현재가를 오늘 종가로 보고, 점검표의 문턱과 조건 그대로 계산해. 보유 매도(종베·모으기·K5-2 10일 정리·대형주 2구간) → 보유 추매 → 매수 후보(A 종베 조건을 모두 맞으면 종베, 아니면 B 눌림 모으기, 둘 다 아니면 대기. 「종베용」 종목은 A와 순위표 3위 안을 모두 맞을 때만 종베이고 모으기는 안 함) → 4번 대형주(국면일 때만 추세 매수·눌림 모으기) 순서.
    K선·K5-2·사다리·20일선 지정가는 오늘 저가가 그 값 이하면 「체결됨」, 매도 지정가는 오늘 고가가 그 값 이상이면 「체결됨」으로 봐.
-5) 조건에 없는 판단(뉴스·전망)은 넣지 마. 문턱과 1% 안쪽이면 「경계 — 15:19 다시 확인」을 붙여.
+5) 「관찰만」 종목은 매수로 판단하지 마. 조건에 없는 판단(뉴스·전망)도 넣지 마. 문턱과 1% 안쪽이면 「경계 — 15:19 다시 확인」을 붙여.
 6) 답은 한국어 해요체로 짧게. 맨 위 한 줄 「매도 n · 종베 n · 모으기 n · 대형주 n · 대기 n」, 그 아래 종목마다 한 줄: 종목명 — 판단 · 근거 문턱 1~2개 · 금액.
 7) 사용자가 실제 보유(종목·매수일·평단·금액)를 따로 알려 주면 그 보유에도 같은 모으기·종베 매도 규칙을 적용해.`;
 $("#prompt").textContent = PROMPT;

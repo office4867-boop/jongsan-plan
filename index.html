@@ -22,7 +22,7 @@
 <body>
 <div class="shell">
   <header class="topbar">
-    <div class="brand"><span class="brand-mark">종산</span><span><strong>매매일지 · 대장 모으기</strong><small>2026-12-11 전면 교체 · 검토용 · 투자 권유 아님</small></span></div>
+    <div class="brand"><span class="brand-mark">종산</span><span><strong>매매일지 · 대장 모으기</strong><small>2026-12-24 대장 명단 분리 · 검토용 · 투자 권유 아님</small></span></div>
     <nav class="tabs">
       <button class="tab active" data-tab="today">오늘 할 일</button>
       <button class="tab" data-tab="lead">시장중심·대장</button>
@@ -38,17 +38,19 @@
     <div class="warn" id="tWarn"></div>
     <div class="metrics" id="tMetrics"></div>
     <div class="card"><div class="card-head"><h3>오늘 주문표 — 시간 순서대로</h3><span class="lines">매도 먼저 · 가격은 지정가 또는 문턱 · 금액은 계좌 기준 B로 계산</span></div><div id="orders"></div></div>
-    <details class="more"><summary>종목별 자세한 규칙 펼치기(보유 · 대장 후보 · K5-2 대기)</summary>
+    <details class="more"><summary>종목별 자세한 규칙 펼치기(보유 · 매수 후보 · K5-2 대기)</summary>
     <div class="two">
       <div><div class="card"><div class="card-head"><h3>보유 — 오늘 할 일</h3><span class="count" id="hCount"></span></div><div id="hold"></div></div></div>
-      <div><div class="card"><div class="card-head"><h3>대장 후보 — 종베냐 눌림 모으기냐(15:10)</h3><span class="count" id="cCount"></span></div><div id="cand"></div></div></div>
+      <div><div class="card"><div class="card-head"><h3>매수 후보 — 종베냐 눌림 모으기냐(15:10)</h3><span class="count" id="cCount"></span></div><div id="cand"></div></div></div>
       <div><div class="card"><div class="card-head"><h3>K5-2 지정가 — 모으기와 따로(장중)</h3><span class="count" id="kCount"></span></div><div id="k52"></div></div></div>
     </div>
     </details>
   </section>
 
   <section id="tab-lead" class="tab-page" hidden>
-    <div class="card"><div class="card-head"><h3>시장중심 테마와 대장</h3><span class="lines">대장 = 60일 1-1 머문 날수 ≥ 테마 최고의 절반 중 1-1 구간 거래대금 상위 3 + 그날 테마 1위</span></div><div class="table-wrap"><table class="grid" id="leadT"></table></div></div>
+    <div class="card"><div class="card-head"><h3>시장중심 테마와 대장(모으기용)</h3><span class="lines">대장 = 60일 1-1 머문 날수 ≥ 테마 최고의 절반 중 1-1 구간 거래대금 상위 3 + 그날 테마 1위 · 2구간으로 내려간 식은 종목은 제외</span></div><div class="table-wrap"><table class="grid" id="leadT"></table></div></div>
+    <div class="card"><div class="card-head"><h3>종베용 명단</h3><span class="lines">지금 1-1인 종목 중 최근 5일 거래대금 상위 3 · 종베 조건을 모두 맞을 때만 매수</span></div><div class="table-wrap"><table class="grid" id="jb5T"></table></div></div>
+    <div class="card"><div class="card-head"><h3>관찰만 — 시장중심 밖 강세 종목(최근 5거래일)</h3><span class="lines">매수 안 함 · 손익에 넣지 않음 · 1-1 2~3일째, 5일 대금 테마 1위, 하루 최대 2종목</span></div><div class="table-wrap"><table class="grid" id="watchT"></table></div></div>
   </section>
 
   <section id="tab-trades" class="tab-page" hidden>
