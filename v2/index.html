@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>종산 매매일지 · 대장 모으기 (2026 확신차등 개선안)</title>
+  <link rel="stylesheet" href="./app.css" />
+  <style>
+    .warn { background: var(--amber-soft); color: var(--amber); border: 1px solid #5a4418; border-radius: var(--radius); padding: 10px 12px; font-size: .82rem; margin-bottom: 12px; line-height: 1.6; }
+    .banner { background: #13251e; color: #b7f5d8; border: 1px solid #265943; border-radius: var(--radius); padding: 11px 14px; font-size: .84rem; margin-bottom: 12px; line-height: 1.65; }
+    .banner b { color: #ffffff; }
+    .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } @media (max-width: 1100px) { .two { grid-template-columns: 1fr; } }
+    .rules td:first-child { white-space: nowrap; color: var(--amber); font-weight: 700; }
+    .rules td { line-height: 1.6; }
+    .hcard h4 { margin: 0 0 6px; font-size: .98rem; } .hcard ul { margin: 6px 0 0; padding-left: 18px; font-size: .84rem; line-height: 1.65; color: var(--muted); }
+    .hcard ul b { color: var(--text); }
+    .cond { font-size: .84rem; line-height: 1.7; margin: 4px 0; } .cond .tag { font-weight: 800; margin-right: 6px; }
+    .cond.a .tag { color: var(--up); } .cond.b .tag { color: var(--green); } .cond.k .tag { color: var(--blue); }
+    pre.md { white-space: pre-wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font-size: .78rem; line-height: 1.55; max-height: 520px; overflow: auto; }
+    .count { color: var(--faint); font-size: .78rem; }
+    .pill.tier-a { background: #3b1d24; color: #ff99ac; border: 1px solid #783344; }
+    .pill.tier-c { background: #262933; color: #98a2b3; border: 1px solid #3c4252; }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">종산</span><span><strong>매매일지 · 대장 모으기 (2026 확신차등 개선안)</strong><small>2026년 전용 · A/B/C 확신 차등 + 1구간 A급 종배 반트레일링 · 기존 일지 별개 검토용</small></span></div>
+    <nav class="tabs">
+      <button class="tab active" data-tab="perf">성과 (2026 비교)</button>
+      <button class="tab" data-tab="today">오늘 할 일</button>
+      <button class="tab" data-tab="lead">시장중심·대장</button>
+      <button class="tab" data-tab="trades">매매 기록</button>
+      <button class="tab" data-tab="log">일별 일지</button>
+      <button class="tab" data-tab="rule">개선 규칙·15:10 LLM</button>
+      <button class="tab" data-tab="long">장기투자안</button>
+    </nav>
+  </header>
+
+  <section id="tab-perf" class="tab-page">
+    <div class="banner" id="pBanner"></div>
+    <div class="metrics" id="pMetrics"></div>
+    <div class="two">
+      <div class="card"><div class="card-head"><h3>월별 손익 (2026년 · 기존 대비 비교)</h3></div><div class="table-wrap"><table class="grid" id="mT"></table></div></div>
+      <div class="card"><div class="card-head"><h3>테마별 손익 (2026년)</h3></div><div class="table-wrap"><table class="grid" id="thT"></table></div></div>
+    </div>
+  </section>
+
+  <section id="tab-today" class="tab-page" hidden>
+    <div class="warn" id="tWarn"></div>
+    <div class="metrics" id="tMetrics"></div>
+    <div class="card"><div class="card-head"><h3>오늘 주문표 — 시간 순서대로</h3><span class="lines">매도 먼저 · 가격은 지정가 또는 문턱 · 금액은 계좌 기준 B로 계산</span></div><div id="orders"></div></div>
+    <details class="more" open><summary>종목별 자세한 규칙 펼치기(보유 · 매수 후보 A/B/C 등급 · K5-2 대기)</summary>
+    <div class="two">
+      <div><div class="card"><div class="card-head"><h3>보유 — 오늘 할 일</h3><span class="count" id="hCount"></span></div><div id="hold"></div></div></div>
+      <div><div class="card"><div class="card-head"><h3>매수 후보 — 확신도 A/B/C 반영(15:10)</h3><span class="count" id="cCount"></span></div><div id="cand"></div></div></div>
+      <div><div class="card"><div class="card-head"><h3>K5-2 지정가 — 모으기와 따로(장중)</h3><span class="count" id="kCount"></span></div><div id="k52"></div></div></div>
+    </div>
+    </details>
+  </section>
+
+  <section id="tab-lead" class="tab-page" hidden>
+    <div class="card"><div class="card-head"><h3>시장중심 테마와 대장(모으기용)</h3><span class="lines">대장 = 60일 1-1 머문 날수 ≥ 테마 최고의 절반 중 1-1 구간 거래대금 상위 3 + 그날 테마 1위 · 2구간으로 내려간 식은 종목은 제외</span></div><div class="table-wrap"><table class="grid" id="leadT"></table></div></div>
+    <div class="card"><div class="card-head"><h3>종베용 명단</h3><span class="lines">개선안: 지수 2구간 또는 1,000억 미만이면 비대장 종베 제외</span></div><div class="table-wrap"><table class="grid" id="jb5T"></table></div></div>
+    <div class="card"><div class="card-head"><h3>관찰만 — 시장중심 밖 강세 종목(최근 5거래일)</h3><span class="lines">매수 안 함 · 손익에 넣지 않음</span></div><div class="table-wrap"><table class="grid" id="watchT"></table></div></div>
+  </section>
+
+  <section id="tab-trades" class="tab-page" hidden>
+    <div class="toolbar">
+      <label class="field stock"><span>종목·테마·등급 찾기</span><input id="fQ" placeholder="예: 지니언스, 로봇, A급, 반트레일" /></label>
+      <label class="field"><span>구분</span><select id="fK"><option value="">전체</option><option>종배</option><option>모으기</option><option>K5-2</option><option>대형주</option></select></label>
+      <label class="field"><span>결과</span><select id="fW"><option value="">전체</option><option value="w">이익</option><option value="l">손실</option></select></label>
+      <div class="note" id="fInfo"></div>
+    </div>
+    <div class="table-wrap"><table class="grid" id="trT"></table></div>
+  </section>
+
+  <section id="tab-log" class="tab-page" hidden>
+    <div class="toolbar">
+      <label class="field stock"><span>종목 찾기</span><input id="gQ" placeholder="예: 엑스게이트" /></label>
+      <label class="field date"><span>날짜부터</span><input id="gD" placeholder="20261101" /></label>
+      <div class="note" id="gInfo"></div>
+    </div>
+    <div class="table-wrap"><table class="grid" id="lgT"></table></div>
+  </section>
+
+  <section id="tab-rule" class="tab-page" hidden>
+    <div class="card"><div class="card-head"><h3>확신차등 개선안 운용 규칙 (2026년 전용)</h3></div><table class="grid rules" id="ruleT"></table></div>
+    <div class="card"><div class="card-head"><h3>15:10 LLM에 붙여 넣을 글</h3><button class="ghost" id="copyP">복사</button></div><pre class="md" id="prompt"></pre></div>
+    <div class="card"><div class="card-head"><h3>오늘 점검표(check1510.md)</h3><a class="lines" href="./data/check1510.md" target="_blank">따로 열기</a></div><pre class="md" id="ck"></pre></div>
+  </section>
+
+  <section id="tab-long" class="tab-page" hidden>
+    <div class="warn">장기투자안 <b>v6 B</b> · 기존 일지와 동일한 별도 모의 계좌입니다.</div>
+    <div class="metrics" id="ltMetrics"></div>
+    <div class="card"><div class="card-head"><h3>보유 — 다음 매도 조건</h3></div><div class="table-wrap"><table class="grid" id="ltHold"></table></div></div>
+    <div class="card"><div class="card-head"><h3>감시 중</h3><span class="lines" id="ltWatchNote"></span></div><div class="table-wrap"><table class="grid" id="ltWatch"></table></div></div>
+    <div class="two">
+      <div class="card"><div class="card-head"><h3>최근 30거래일 매수 신호</h3></div><div class="table-wrap"><table class="grid" id="ltSig"></table></div></div>
+      <div class="card"><div class="card-head"><h3>연도별 모의 계좌 수익</h3></div><div class="table-wrap"><table class="grid" id="ltYear"></table></div></div>
+    </div>
+    <div class="card"><div class="card-head"><h3>최근 매도 기록(모의 계좌)</h3></div><div class="table-wrap"><table class="grid" id="ltTr"></table></div></div>
+  </section>
+
+  <div class="foot">자료: 상천정리(2026) 등급 · 확신도 A/B/C 차등 + 1구간 A급 종배 반트레일링(50% 시가 + 50% 종가 -5% / +15%·-7% 트레일링) · 기존 대장모으기 일지와 별개 검토용</div>
+</div>
+<script src="./data/journal.js"></script>
+<script src="./app.js"></script>
+<script src="./data/longterm.js"></script>
+<script>
+(() => {
+  const L = window.LT; if (!L) return;
+  const P = L.perf, d = (x) => (x == null || isNaN(x) ? "-" : Math.round(x).toLocaleString("ko-KR"));
+  const p = (x) => (x == null || isNaN(x) ? "-" : `${(x * 100).toFixed(1)}%`);
+  const m = (t, v, s = "", c = "") => `<div class="metric"><div class="t">${t}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`;
+  const el = (s) => document.querySelector(s);
+  if (P) {
+    el("#ltMetrics").innerHTML = [
+      m("누적 수익", p(P.ret), `${L.start} ~ ${L.end}`, P.ret > 0 ? "pos" : "neg"),
+      m("최대 낙폭", p(P.mdd), "계좌 기준", "neg"),
+      m("보유", `${(L.hold || []).length}종목`, `감시 ${(L.watch || []).length}종목`),
+    ].join("");
+  }
+  el("#ltHold").innerHTML = (L.hold || []).length
+    ? `<tr><th>종목</th><th>매수일</th><th class="num">매수가</th><th class="num">현재가</th><th class="num">수익률</th></tr>` +
+      L.hold.map((h) => `<tr><td>${h.name}</td><td>${h.buy}</td><td class="num">${d(h.entry)}</td><td class="num">${d(h.close)}</td><td class="num ${h.ret > 0 ? "pos" : "neg"}">${p(h.ret)}</td></tr>`).join("")
+    : `<tr><td>보유 없음</td></tr>`;
+  el("#ltWatch").innerHTML = (L.watch || []).length
+    ? `<tr><th>종목</th><th>감시일</th><th class="num">기준고가</th><th class="num">현재가</th></tr>` +
+      L.watch.slice(0, 30).map((w) => `<tr><td>${w.name}</td><td>${w.ref || "-"}</td><td class="num">${d(w.hi)}</td><td class="num">${d(w.close)}</td></tr>`).join("")
+    : `<tr><td>감시 종목 없음</td></tr>`;
+  el("#ltSig").innerHTML = (L.recent || []).length
+    ? `<tr><th>날짜</th><th>종목</th><th class="num">매수가</th></tr>` + L.recent.map((s) => `<tr><td>${s.buy}</td><td>${s.name}</td><td class="num">${d(s.entry)}</td></tr>`).join("")
+    : `<tr><td>최근 신호 없음</td></tr>`;
+  el("#ltYear").innerHTML = (L.yearly || []).length
+    ? `<tr><th>연도</th><th class="num">수익률</th></tr>` + L.yearly.map((y) => `<tr><td>${y.y}</td><td class="num ${y.r > 0 ? "pos" : "neg"}">${p(y.r)}</td></tr>`).join("")
+    : `<tr><td>자료 없음</td></tr>`;
+  el("#ltTr").innerHTML = (L.trades || []).length
+    ? `<tr><th>매도일</th><th>종목</th><th class="num">수익률</th></tr>` + L.trades.slice(-30).reverse().map((t) => `<tr><td>${t.sell}</td><td>${t.name}</td><td class="num ${t.ret > 0 ? "pos" : "neg"}">${p(t.ret)}</td></tr>`).join("")
+    : `<tr><td>기록 없음</td></tr>`;
+})();
+</script>
+</body>
+</html>
